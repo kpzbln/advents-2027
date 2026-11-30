@@ -119,6 +119,11 @@ test("PAYOT and landing change availability at 06:00 without a reload", () => {
   assert.equal(vm.runInContext("isGiftAvailable(1)", payot.context), true);
   assert.equal(vm.runInContext("isGiftAvailable(2)", payot.context), false);
   assert.equal(payot.elements.get("#payot-focus-action").disabled, false);
+  const cards = payot.elements.get("#payot-gift-grid").cards;
+  assert.equal(cards.length, 1);
+  assert.equal(cards[0].dataset.day, "1");
+  assert.equal(cards[0].dataset.opened, "false");
+  assert.equal(cards[0].disabled, false);
 });
 
 test("PAYOT preview opens today's gift and changes to view product after opening", () => {
@@ -141,11 +146,13 @@ test("PAYOT preview opens today's gift and changes to view product after opening
   assert.equal(payot.elements.get(".payot-gift-result").hidden, false);
 });
 
-test("locked preview stays disabled and gift cards show dates/checkmarks", () => {
+test("PAYOT lists opened and available gifts newest first and hides future gifts", () => {
   const payot = page("advent-payot.js", new Map([["advent-opened-payot", "[1,2,3,4]"]]), new Date(2026, 11, 19, 6));
   const cards = payot.elements.get("#payot-gift-grid").cards;
-  assert.match(cards[0].state.innerHTML, /Открыто/);
-  assert.deepEqual(cards.map((card) => card.dataset.day), ["4", "3", "2", "1"]);
+  assert.match(cards[0].state.innerHTML, /Доступно/);
+  assert.match(cards.at(-1).state.innerHTML, /Открыто/);
+  assert.deepEqual(cards.map((card) => card.dataset.day), Array.from({ length: 19 }, (_, index) => String(19 - index)));
+  assert.equal(payot.elements.get("#payot-focus-panel").dataset.day, "5");
   const early = page("advent-payot.js", new Map([["advent-opened-payot", "[]"]]), new Date(2026, 11, 1, 5));
   assert.equal(early.elements.get("#payot-focus-action").disabled, true);
   assert.equal(early.elements.get("#payot-focus-action").textContent, "Откроется 1 декабря");

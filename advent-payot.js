@@ -262,12 +262,12 @@ const renderGiftGrid = () => {
     return;
   }
 
-  const openedGifts = gifts
-    .filter((gift) => openedDays.has(gift.day))
+  const visibleGifts = gifts
+    .filter((gift) => isGiftAvailable(gift.day))
     .sort((first, second) => second.day - first.day);
-  giftGrid.innerHTML = openedGifts.length
-    ? openedGifts.map(giftCardMarkup).join("")
-    : '<p class="payot-empty-state">Здесь появятся открытые средства — начни с сегодняшнего окошка.</p>';
+  giftGrid.innerHTML = visibleGifts.length
+    ? visibleGifts.map(giftCardMarkup).join("")
+    : '<p class="payot-empty-state">Здесь появятся твои средства, когда откроется первое окошко.</p>';
   giftGrid.querySelectorAll(".payot-gift-card").forEach((card) => {
     card.addEventListener("click", () => {
       const day = Number(card.dataset.day);

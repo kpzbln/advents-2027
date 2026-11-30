@@ -21,7 +21,8 @@ html {
   scrollbar-width: none;
   -ms-overflow-style: none;
   background:
-    linear-gradient(180deg, #2c2e4a 0%, #20213a 52%, #171827 100%) #2c2e4a;
+    linear-gradient(180deg, #2c2e4a 0%, #20213a 52%, #171827 100%) #171827;
+  background-repeat: no-repeat;
   overscroll-behavior-y: auto;
 }
 
@@ -436,6 +437,8 @@ button {
 }
 
 .payot-empty-state {
+  grid-column: 1 / -1;
+  min-width: 0;
   width: 100%;
   margin: 4px 0 0;
   padding: 22px 24px;
@@ -904,7 +907,7 @@ body.modal-open {
 
 .payot-note {
   margin: 14px 4px 0;
-  color: var(--payot-navy-soft);
+  color: rgb(247 241 229 / 65%);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.35;
