@@ -5,7 +5,7 @@
   --payot-cream: #f7f1e5;
   --payot-background: #20213a;
   --payot-canvas: #2c2e4a;
-  --payot-header-height: 52px;
+  --payot-header-height: 64px;
   --payot-border: rgb(28 35 68 / 28%);
 }
 
@@ -71,6 +71,7 @@ body.page-is-loading {
   z-index: 1000;
   height: calc(env(safe-area-inset-top, 0px) + var(--payot-header-height));
   padding-top: calc(env(safe-area-inset-top, 0px) + 5px);
+  padding-bottom: 12px;
   overflow: hidden;
   border-bottom: 1px solid rgb(232 207 139 / 32%);
   background: var(--payot-canvas);
