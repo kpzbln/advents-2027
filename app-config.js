@@ -1,10 +1,8 @@
-/* Shared release configuration for calendar rules and offline cache naming. */
+/* The season is fixed; resource versions are generated from file contents. */
 (() => {
-  const config = {
-    seasonYear: 2026,
-    cacheYear: 2027,
-    cacheVersion: 30,
-  };
-  config.cacheName = `advents-${config.cacheYear}-v${config.cacheVersion}`;
-  globalThis.AdventAppConfig = Object.freeze(config);
+  const seasonYear = 2026;
+  globalThis.AdventAppConfig = Object.freeze({
+    seasonYear,
+    cacheName: `advents-${seasonYear + 1}`,
+  });
 })();

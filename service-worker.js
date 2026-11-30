@@ -1,38 +1,27 @@
 importScripts("./app-config.js", "./offline-assets.js");
 
 const CACHE_PREFIX = "advents-";
-const CACHE_NAME = globalThis.AdventAppConfig.cacheName;
-const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./app-config.js",
-  "./main-page.css",
-  "./main-page.js",
-  "./calendar-state.js",
-  "./calendar-controller.js",
-  "./calendar-data.js",
-  "./page-resources.js",
-  "./modal-dialog.js",
-  "./pwa.js",
-  "./offline-assets.js",
-  "./advent-hello-kitty.html",
-  "./advent-hello-kitty.css",
-  "./advent-hello-kitty.js",
-  "./advent-payot.html",
-  "./advent-payot.css",
-  "./advent-payot.js",
-  "./advent-kinder.html",
-  "./advent-kinder.css",
-  "./advent-kinder.js",
-  "./manifest.webmanifest",
-  ...self.ADVENT_IMAGE_ASSETS,
-];
+const CACHE_NAME = `${globalThis.AdventAppConfig.cacheName}-${self.ADVENT_RELEASE}`;
+const resources = new Map(Object.entries(self.ADVENT_ASSETS).map(([file, hash]) => {
+  const url = new URL(file, self.location.href).href;
+  return [url, `${url}?v=${hash}`];
+}));
+resources.set(new URL("./", self.location.href).href, resources.get(new URL("./index.html", self.location.href).href));
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    // A successful first installation also makes all gift images available offline.
-    await cache.addAll(APP_SHELL);
+    const queue = [...new Set(resources.values())];
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (queue.length) {
+        const url = queue.pop();
+        // Reuse byte-identical resources from the preceding release.
+        const existing = await caches.match(url);
+        const response = existing || await fetch(url, { cache: "reload" });
+        if (!response.ok) throw new Error(`Offline asset failed: ${url}`);
+        await cache.put(url, response);
+      }
+    }));
     await self.skipWaiting();
   })());
 });
@@ -56,18 +45,18 @@ async function storeResponse(cache, request, response) {
 
 async function handleRequest(request) {
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request, { ignoreSearch: request.mode === "navigate" });
-  const isImage = request.destination === "image" || /\.(webp|avif|png|svg)$/.test(new URL(request.url).pathname);
-  if (isImage && cached) return cached;
+  const url = new URL(request.url);
+  url.search = "";
+  const key = resources.get(url.href) || request;
+  const cached = await cache.match(key);
+  if (cached) return cached;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
   try {
     const response = await fetch(request, { signal: controller.signal });
-    if (!response.ok && cached) return cached;
-    return await storeResponse(cache, request, response);
+    return await storeResponse(cache, key, response);
   } catch {
-    if (cached) return cached;
     return new Response(request.mode === "navigate"
       ? '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Нет подключения</title><p>Подключитесь к интернету, чтобы загрузить эту страницу.</p></html>'
       : "Offline", {

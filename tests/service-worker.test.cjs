@@ -6,13 +6,22 @@ const test = require("node:test");
 const base = "https://example.test/advents/";
 const request = (file, mode = "cors") => ({ url: new URL(file, base).href, method: "GET", mode });
 
-function worker() {
+function worker(stores = new Map()) {
   const handlers = new Map();
-  const stores = new Map();
-  let network = async () => new Response("network");
+  let network = async (input) => {
+    const url = new URL(typeof input === "string" ? input : input.url, base);
+    const file = url.pathname.replace("/advents/", "");
+    return new Response(fs.existsSync(file) ? `cached ${file}` : "network");
+  };
   let quotaFull = false;
   const key = (input) => new URL(typeof input === "string" ? input : input.url, base).href;
   const caches = {
+    async match(input) {
+      for (const values of stores.values()) {
+        const found = values.get(key(input));
+        if (found) return found.clone();
+      }
+    },
     async open(name) {
       if (!stores.has(name)) stores.set(name, new Map());
       const values = stores.get(name);
@@ -43,7 +52,7 @@ function worker() {
     URL, Response, AbortController, setTimeout, clearTimeout, caches,
     fetch: (...args) => network(...args),
     self: {
-      location: { origin: "https://example.test" },
+      location: { origin: "https://example.test", href: `${base}service-worker.js` },
       addEventListener: (type, handler) => handlers.set(type, handler),
       skipWaiting: async () => {}, clients: { claim: async () => {} },
     },
@@ -97,14 +106,18 @@ test("runtime caches successful responses and rejects 404/500 responses", async 
   }
 });
 
-test("network errors fall back to the same page and quota errors do not break a response", async () => {
+test("cached pages, styles, scripts and fonts return immediately without network requests", async () => {
   const sw = worker();
   await sw.run("install");
-  sw.network(async () => new Response("server error", { status: 500 }));
-  assert.equal((await sw.fetch(request("index.html", "navigate"))).status, 200);
+  let networkCalls = 0;
+  sw.network(async () => { networkCalls++; throw Error("offline"); });
+  for (const file of ["index.html", "advent-snow.css", "advent-snow.js", "fonts/nunito-cyrillic.woff2"]) {
+    assert.equal((await sw.fetch(request(file, file.endsWith("html") ? "navigate" : "cors"))).status, 200);
+  }
+  assert.equal(networkCalls, 0);
   sw.quota();
   sw.network(async () => new Response("fresh page"));
-  assert.equal(await (await sw.fetch(request("index.html", "navigate"))).text(), "fresh page");
+  assert.equal(await (await sw.fetch(request("uncached.html", "navigate"))).text(), "fresh page");
 });
 
 test("upgrades remove old app caches and preserve unrelated caches", async () => {
@@ -115,5 +128,20 @@ test("upgrades remove old app caches and preserve unrelated caches", async () =>
   await sw.run("activate");
   assert.equal(sw.stores.has("advents-2027-v15"), false);
   assert.equal(sw.stores.has("other-app"), true);
-  assert.equal(sw.stores.has(sw.context.AdventAppConfig.cacheName), true);
+  assert.equal(sw.stores.has(`${sw.context.AdventAppConfig.cacheName}-${sw.context.self.ADVENT_RELEASE}`), true);
+});
+
+test("unchanged resources are reused from an older release without another download", async () => {
+  const sw = worker();
+  await sw.run("install");
+  const [name] = sw.stores.keys();
+  sw.stores.set("advents-previous-release", sw.stores.get(name));
+  sw.stores.delete(name);
+  const updated = worker(sw.stores);
+  let downloads = 0;
+  updated.network(async () => { downloads++; throw Error("Network should not be needed"); });
+  await updated.run("install");
+  assert.equal(downloads, 0);
+  await updated.run("activate");
+  assert.equal(updated.stores.has("advents-previous-release"), false);
 });

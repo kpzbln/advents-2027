@@ -110,16 +110,38 @@ for (const htmlFile of walk(root).filter((file) => file.endsWith(".html"))) {
 
 const offlineFile = path.join(root, "offline-assets.js");
 const offline = fs.readFileSync(offlineFile, "utf8");
-const cachedAssets = [...offline.matchAll(/"(\.\/img\/[^"\n]+)"/g)].map((match) => match[1]);
+const offlineContext = vm.createContext({ self: {} });
+vm.runInContext(offline, offlineContext);
+const cachedAssets = Array.from(offlineContext.self.ADVENT_IMAGE_ASSETS);
 for (const asset of cachedAssets) checkExists(asset, "offline-assets.js");
 const imageFiles = walk(path.join(root, "img"))
-  .filter((file) => /\.(?:webp|avif|png|svg)$/i.test(file))
   .map((file) => `./${path.relative(root, file).replaceAll(path.sep, "/")}`)
   .sort();
+for (const file of imageFiles) {
+  if (!file.endsWith(".webp") && file !== "./img/pwa/apple-touch-icon.png") failures.push(`Unexpected image source in release: ${file}`);
+}
 const cachedSorted = [...cachedAssets].sort();
 if (JSON.stringify(imageFiles) !== JSON.stringify(cachedSorted)) {
   failures.push("offline-assets.js: image list is stale; run npm run optimize:images");
 }
+const { createHash } = require("node:crypto");
+const expectedResources = [
+  ...fs.readdirSync(root).filter((file) => /\.(html|css|js|webmanifest)$/.test(file) && !["service-worker.js", "offline-assets.js"].includes(file)).map((file) => `./${file}`),
+  ...imageFiles,
+  ...walk(path.join(root, "fonts")).map((file) => `./${path.relative(root, file).replaceAll(path.sep, "/")}`),
+].sort();
+if (JSON.stringify(expectedResources) !== JSON.stringify(Object.keys(offlineContext.self.ADVENT_ASSETS).sort())) failures.push("Offline resource list is stale; run npm run prepare:release");
+for (const [file, hash] of Object.entries(offlineContext.self.ADVENT_ASSETS)) {
+  checkExists(file, "offline-assets.js");
+  if (fs.existsSync(path.join(root, file)) && createHash("sha256").update(fs.readFileSync(path.join(root, file))).digest("hex").slice(0, 16) !== hash) {
+    failures.push(`offline-assets.js: stale resource ${file}; run npm run prepare:release`);
+  }
+}
+for (const file of ["./advent-snow.css", "./advent-snow.js", "./fonts/fonts.css", "./fonts/nunito-cyrillic.woff2", "./fonts/nunito-latin.woff2"]) {
+  if (!offlineContext.self.ADVENT_ASSETS[file]) failures.push(`Offline resource missing: ${file}`);
+}
+const release = createHash("sha256").update(JSON.stringify(offlineContext.self.ADVENT_ASSETS)).update(fs.readFileSync(path.join(root, "service-worker.js"))).digest("hex").slice(0, 16);
+if (release !== offlineContext.self.ADVENT_RELEASE) failures.push("Offline release is stale; run npm run prepare:release");
 
 try {
   JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8"));

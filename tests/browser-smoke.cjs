@@ -157,4 +157,35 @@ if (!browserPath) {
     assert.equal(await page.locator("meta[property='og:title']").getAttribute("content"), "PAYOT — Адвенты");
     await page.close();
   });
+
+  test("installed release opens every calendar and its images offline, preserving progress", async () => {
+    const context = await browser.newContext({ viewport: { width: 393, height: 852 } });
+    const page = await context.newPage();
+    try {
+      await page.goto(baseUrl);
+      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+      const cached = await page.evaluate(async () => {
+        const cache = await caches.open((await caches.keys()).find((key) => key.startsWith("advents-")));
+        return (await cache.keys()).length;
+      });
+      assert.ok(cached > 120, `Expected the complete release, got ${cached} assets`);
+      await page.evaluate(() => localStorage.setItem("hello-kitty-opened-gifts", "[1]"));
+      await context.setOffline(true);
+      for (const file of ["index.html", "advent-payot.html", "advent-hello-kitty.html", "advent-kinder.html"]) {
+        const response = await page.goto(`${baseUrl}/${file}`, { waitUntil: "networkidle" });
+        assert.equal(response.status(), 200, file);
+        assert.equal(response.fromServiceWorker(), true, file);
+        assert.equal(await page.evaluate(() => localStorage.getItem("hello-kitty-opened-gifts")), "[1]");
+        if (file === "advent-hello-kitty.html") assert.equal(await page.locator(".calendar-progress-text").textContent(), "Открыто 1 из 24");
+        assert.equal(await page.evaluate(() => [...document.images].filter((image) => image.currentSrc && !image.loading.includes("lazy") && (!image.complete || !image.naturalWidth)).length), 0, file);
+      }
+      const gifts = await page.evaluate(async () => {
+        const urls = ["img/advent-payot/gifts/PAYOT_01_box_front_illustration.webp", "fonts/nunito-cyrillic.woff2", "advent-snow.js"];
+        return Promise.all(urls.map(async (url) => ({ url, ok: (await fetch(url)).ok })));
+      });
+      for (const asset of gifts) assert.ok(asset.ok, asset.url);
+    } finally {
+      await context.close();
+    }
+  });
 }

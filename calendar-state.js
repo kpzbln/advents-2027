@@ -6,25 +6,19 @@
   const configs = {
     "hello-kitty": {
       storageKey: "hello-kitty-opened-gifts",
-      schedule: "daily",
       year: SEASON_YEAR,
       unlockHour: 6,
-      initialOpened: [],
     },
     payot: {
       storageKey: "advent-opened-payot",
-      schedule: "daily",
       year: SEASON_YEAR,
       unlockHour: 6,
-      initialOpened: [],
     },
     "kinder-mix": {
       storageKey: "advent-opened-kinder-mix-v2",
-      schedule: "daily",
       year: SEASON_YEAR,
       unlockHour: 6,
       totalDays: 31,
-      initialOpened: [],
     },
   };
   const memory = new Map();
@@ -49,7 +43,6 @@
     memory.set(id, normalized);
     try {
       localStorage.setItem(config.storageKey, JSON.stringify(normalized));
-      if (config.migrationKey) localStorage.removeItem(config.migrationKey);
       unsaved.delete(id);
     } catch {
       unsaved.add(id);
@@ -61,34 +54,25 @@
   function loadOpenedDays(id) {
     const config = configs[id];
     if (memory.has(id)) return new Set(memory.get(id));
-    const migrated = config.migrationKey ? readStored(id, config.migrationKey) : null;
-    if (migrated !== null) return saveOpenedDays(id, migrated);
     const stored = readStored(id, config.storageKey);
     if (stored !== null) {
       memory.set(id, stored);
       return new Set(stored);
     }
-    for (const key of config.legacyKeys || []) {
-      const legacy = readStored(id, key);
-      if (legacy !== null) return saveOpenedDays(id, legacy);
-    }
-    return saveOpenedDays(id, config.initialOpened);
+    return saveOpenedDays(id, []);
   }
 
   function unlockDate(id, day) {
     const config = configs[id];
-    return config.schedule === "daily"
-      ? new Date(config.year, 11, day, config.unlockHour, 0, 0, 0)
-      : null;
+    return new Date(config.year, 11, day, config.unlockHour, 0, 0, 0);
   }
 
   function isDayAvailable(id, day, opened = loadOpenedDays(id), now = new Date()) {
     if (!Number.isInteger(day) || day < 1 || day > totalDays(id)) return false;
-    return opened.has(day) || configs[id].schedule === "all" || now >= unlockDate(id, day);
+    return opened.has(day) || now >= unlockDate(id, day);
   }
 
   function nextUnlock(id, opened = loadOpenedDays(id), now = new Date()) {
-    if (configs[id].schedule !== "daily") return null;
     for (let day = 1; day <= totalDays(id); day += 1) {
       const date = unlockDate(id, day);
       if (!opened.has(day) && date > now) return date;
@@ -131,10 +115,7 @@
   }
 
   function isProgressKey(key) {
-    return key === null || Object.values(configs).some((config) =>
-      [config.storageKey, config.migrationKey, ...(config.legacyKeys || [])]
-        .filter(Boolean)
-        .includes(key));
+    return key === null || Object.values(configs).some((config) => config.storageKey === key);
   }
 
   globalThis.AdventCalendar = Object.freeze({

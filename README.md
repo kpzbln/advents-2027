@@ -22,8 +22,8 @@ install Node.js 22 LTS and reopen the terminal.
 
 ## Progress and dates
 
-`app-config.js` is the shared source for the 2026 season and the 2027 PWA cache
-version. `calendar-state.js` contains progress, available days, labels and
+[app-config.js](app-config.js) defines the fixed 2026 season. Cache releases are
+generated automatically from file contents. [calendar-state.js](calendar-state.js) contains progress, available days, labels and
 preview selection. PAYOT uses December **2026**, with each day opening at **06:00
 in the visitor's local time**. `calendar-controller.js` shares storage refreshes
 and next-opening timers between the calendar pages.
@@ -36,21 +36,41 @@ browser and is not an account sync.
 
 ## Images and offline support
 
-The site uses WebP assets. Original PAYOT PNGs are preserved locally in
-`.tools/original-images/advent-payot/` (ignored by Git), and remain recoverable
-from earlier Git commits.
+All artwork uses WebP. The only PNG is the 180×180 Apple touch icon for iOS.
+Unused Kinder source photographs, QR crops and obsolete conversion scripts have
+been removed; originals remain recoverable from Git history. The optimizer targets
+768 px for gift/product photos and 1080 px for artwork when this reduces file size.
+It preserves transparency, proportions, small native QR images and already
+optimized files.
 
-Gift descriptions and image mappings live in `calendar-data.js`; page scripts only
-contain rendering and interaction logic. Source Kinder images and QR crops are in
-`img/advent-kinder/info/`; `npm run optimize:images` rebuilds the derived Kinder
-assets as well as PAYOT images. It keeps
-matching box/product proportions, archives the PNGs, and regenerates
-`offline-assets.js`. The image manifest includes every deployed image so a
-successful first service-worker installation supports all gifts offline.
-When changing site files, also increment the cache version in `service-worker.js`.
+Gift descriptions and image mappings live in [calendar-data.js](calendar-data.js).
+Nunito fonts and their license are local in [fonts/](fonts/); there are no runtime
+Google Fonts requests. Page loaders stop waiting after five seconds.
 
-All three page loaders stop waiting after five seconds. Google Fonts load
-without blocking page scripts, so unavailable fonts fall back to system fonts.
+After changing content, styles, scripts or images, prepare the release before
+committing and publishing:
+
+```sh
+npm run prepare:release
+npm run check
+npm run test:browser
+```
+
+If replacing images, run `npm run optimize:images` first; it also prepares the
+release. The generated [offline-assets.js](offline-assets.js) belongs in Git.
+Validation fails if its file hashes are outdated. No manual version bump is needed.
+
+A successful initial service-worker installation downloads the entire site:
+all calendars, gift images, local fonts, styles, scripts and snow. Later visits
+read directly from Cache Storage without waiting for the network. A new release
+downloads only changed files, then replaces the old resource cache; localStorage
+progress is preserved. Updates are checked on opening and returning to the app.
+Keep HTTP cache headers for the worker and its imported manifests set to
+`Cache-Control: no-cache`; do not give them a permanent immutable HTTP cache.
+
+Persistent storage is requested after the first interaction when supported.
+Browser/OS storage cleanup can still remove cached files; the next online visit
+downloads them again. Use HTTPS for a deployed PWA.
 
 PAYOT's preview includes an open/view action; locked days show their opening date.
 Gift cards show available/opened/locked states. Both calendar layouts keep a 360px
