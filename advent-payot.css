@@ -18,6 +18,8 @@
 html {
   min-height: 100%;
   overflow-x: clip;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background:
     linear-gradient(180deg, #2c2e4a 0%, #20213a 52%, #171827 100%) #2c2e4a;
   overscroll-behavior: none;
@@ -32,6 +34,13 @@ body {
   background: transparent;
   color: var(--payot-navy);
   font-family: "Nunito", system-ui, sans-serif;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 body.page-is-loading {

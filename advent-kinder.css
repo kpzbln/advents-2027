@@ -16,6 +16,8 @@
 html {
   min-height: 100%;
   overflow-x: clip;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background: linear-gradient(180deg, #129ddd 0%, #0d55a7 48%, #071e51 100%);
 }
 
@@ -33,6 +35,13 @@ body {
   background-size: 87px 91px, 113px 127px, auto;
   color: var(--kinder-cream);
   font-family: "Nunito", system-ui, sans-serif;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 body.kinder-is-loading { overflow: hidden; }
