@@ -5,6 +5,7 @@
   --payot-cream: #f7f1e5;
   --payot-background: #20213a;
   --payot-canvas: #2c2e4a;
+  --payot-header-height: 52px;
   --payot-border: rgb(28 35 68 / 28%);
 }
 
@@ -68,7 +69,8 @@ body.page-is-loading {
   right: 0;
   left: 0;
   z-index: 1000;
-  height: calc(env(safe-area-inset-top, 0px) + 5px);
+  height: calc(env(safe-area-inset-top, 0px) + var(--payot-header-height));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 5px);
   overflow: hidden;
   border-bottom: 1px solid rgb(232 207 139 / 32%);
   background: var(--payot-canvas);
@@ -138,20 +140,23 @@ button {
 
 .top-blur-spacer {
   width: 360px;
-  height: 25px;
-  flex: 0 0 25px;
+  height: calc(env(safe-area-inset-top, 0px) + var(--payot-header-height) + 12px);
+  flex: 0 0 calc(env(safe-area-inset-top, 0px) + var(--payot-header-height) + 12px);
 }
 
 .calendar-home-link-wrap {
   display: flex;
   width: 360px;
-  margin-bottom: 10px;
+  height: 46px;
+  margin: 0 auto;
+  align-items: center;
   justify-content: flex-start;
 }
 
 .calendar-home-link {
   display: inline-flex;
-  margin: 0 0 2px;
+  min-height: 36px;
+  margin: 0;
   align-items: center;
   padding: 7px 13px;
   border: 1px solid var(--payot-border);
@@ -163,8 +168,13 @@ button {
   font-weight: 800;
   line-height: 1;
   text-decoration: none;
+  pointer-events: auto;
   box-shadow: 0 4px 10px rgb(28 35 68 / 12%);
   transition: transform 180ms ease, background-color 180ms ease;
+}
+
+body.page-is-loading .calendar-home-link {
+  visibility: hidden;
 }
 
 .calendar-home-link:hover {
@@ -954,7 +964,7 @@ body.modal-open {
 
 @media (max-width: 560px) {
   body::before {
-    top: calc(env(safe-area-inset-top, 0px) + 5px);
+    top: calc(env(safe-area-inset-top, 0px) + var(--payot-header-height));
   }
 
   .payot-ios-blur-fix {
@@ -971,10 +981,6 @@ body.modal-open {
     pointer-events: none;
   }
 
-  .top-blur-spacer {
-    height: calc(25px + env(safe-area-inset-top, 0px));
-    flex-basis: calc(25px + env(safe-area-inset-top, 0px));
-  }
 }
 
 @media (max-width: 360px) {
