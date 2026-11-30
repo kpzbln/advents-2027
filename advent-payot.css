@@ -22,10 +22,11 @@ html {
   -ms-overflow-style: none;
   background:
     linear-gradient(180deg, #2c2e4a 0%, #20213a 52%, #171827 100%) #2c2e4a;
-  overscroll-behavior: none;
+  overscroll-behavior-y: auto;
 }
 
 body {
+  position: relative;
   min-width: 360px;
   max-width: 420px;
   min-height: 100dvh;
@@ -432,6 +433,20 @@ button {
   width: 360px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px 8px;
+}
+
+.payot-empty-state {
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 22px 24px;
+  border: 1px dashed rgb(245 211 157 / 42%);
+  border-radius: 16px;
+  background: rgb(247 241 229 / 8%);
+  color: rgb(247 241 229 / 78%);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
 }
 
 .payot-gift-card {

@@ -84,7 +84,19 @@ const updateProgress = () => {
   progressText.textContent = `Открыто ${openedDays.size} из ${TOTAL_DAYS}`;
 };
 
-const getFocusDay = () => calendarState.focusDay("payot", openedDays);
+const getFocusDay = () => {
+  const available = gifts.find(
+    (gift) => !openedDays.has(gift.day) && isGiftAvailable(gift.day),
+  );
+  if (available) {
+    return available.day;
+  }
+  const nextUnlock = calendarState.nextUnlock("payot", openedDays);
+  const nextGift = gifts.find(
+    (gift) => calendarState.unlockDate("payot", gift.day).getTime() === nextUnlock?.getTime(),
+  );
+  return nextGift?.day ?? calendarState.focusDay("payot", openedDays);
+};
 
 const updateFocusPanel = (day) => {
   const gift = gifts.find((candidate) => candidate.day === day);
@@ -101,26 +113,25 @@ const updateFocusPanel = (day) => {
   focusPanel.dataset.opened = String(opened);
   focusPanel.dataset.available = String(available);
   focusPanel.dataset.day = String(day);
-  focusKicker.textContent = isToday
-    ? "Сегодняшнее средство"
+  focusKicker.textContent = opened
+    ? "Открытое средство"
     : available
-      ? "Ближайшее доступное средство"
-      : "Средство пока недоступно";
-  focusTitle.textContent = opened ? gift.caption : `Подарок за ${day} декабря`;
-  focusStatus.textContent = !available
-    ? `Недоступно · день ${day}`
-    : opened
-    ? `Открыто · день ${day}`
-    : `Не открыто · день ${day}`;
+      ? (isToday ? "Сегодняшнее средство" : "Доступно сейчас")
+      : "\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0435 \u043e\u0442\u043a\u0440\u044b\u0442\u0438\u0435";
+  focusTitle.textContent = opened ? gift.caption : "\u041f\u043e\u0434\u0430\u0440\u043e\u043a \u0437\u0430 " + day + "\u0020\u0434\u0435\u043a\u0430\u0431\u0440\u044f";
+  focusStatus.textContent = opened
+    ? "\u041e\u0442\u043a\u0440\u044b\u0442\u043e \u0020" + day + "\u0020\u0434\u0435\u043a\u0430\u0431\u0440\u044f"
+    : available
+      ? "Можно открыть прямо сейчас."
+      : calendarState.unlockLabel(calendarState.unlockDate("payot", day), now);
   focusBox.src = gift.box;
   focusProduct.src = gift.product;
   focusNumber.textContent = day;
   focusAction.disabled = !available;
   focusAction.textContent = !available
-    ? `Откроется ${formatDate.format(calendarState.unlockDate("payot", day))}`
-    : opened ? "Посмотреть средство" : isToday ? "Открыть сегодняшний подарок" : "Открыть подарок";
+    ? "Откроется " + formatDate.format(calendarState.unlockDate("payot", day))
+    : opened ? "Посмотреть средство" : "Открыть средство";
 };
-
 let activeDay = null;
 let activeCard = null;
 
@@ -183,7 +194,7 @@ const revealGift = () => {
 
   openedDays.add(activeDay);
   saveOpenedDays();
-  if (activeCard) updateGiftCard(activeCard);
+  renderGiftGrid();
   updateProgress();
   updateCalendarMeta();
   updateFocusPanel(getFocusDay());
@@ -251,7 +262,12 @@ const renderGiftGrid = () => {
     return;
   }
 
-  giftGrid.innerHTML = gifts.map(giftCardMarkup).join("");
+  const openedGifts = gifts
+    .filter((gift) => openedDays.has(gift.day))
+    .sort((first, second) => second.day - first.day);
+  giftGrid.innerHTML = openedGifts.length
+    ? openedGifts.map(giftCardMarkup).join("")
+    : '<p class="payot-empty-state">Здесь появятся открытые средства — начни с сегодняшнего окошка.</p>';
   giftGrid.querySelectorAll(".payot-gift-card").forEach((card) => {
     card.addEventListener("click", () => {
       const day = Number(card.dataset.day);
@@ -333,8 +349,7 @@ function refreshCalendar(fromController = false) {
   ]);
   if (signature === refreshSignature) return;
   refreshSignature = signature;
-  // Keep the card nodes (and their animation/focus) while refreshing availability.
-  giftGrid?.querySelectorAll(".payot-gift-card").forEach(updateGiftCard);
+  renderGiftGrid();
   updateFocusPanel(getFocusDay());
   updateProgress();
   updateCalendarMeta();

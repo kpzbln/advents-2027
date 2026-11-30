@@ -1,4 +1,4 @@
-const calendarState = globalThis.AdventCalendar;
+﻿const calendarState = globalThis.AdventCalendar;
 const calendarController = AdventCalendarController.create("kinder-mix", {
   onRefresh: () => refreshCalendar(true),
 });
@@ -8,6 +8,12 @@ const pageLoader = document.querySelector(".kinder-loader");
 const progressText = document.querySelector(".kinder-progress");
 const currentDateText = document.querySelector("#kinder-current-date");
 const nextUnlockText = document.querySelector("#kinder-next-unlock");
+const focusKicker = document.querySelector("#kinder-focus-kicker");
+const focusTitle = document.querySelector("#kinder-focus-title");
+const focusStatus = document.querySelector("#kinder-focus-status");
+const focusNumber = document.querySelector("#kinder-focus-number");
+const focusImage = document.querySelector("#kinder-focus-image");
+const focusAction = document.querySelector("#kinder-focus-action");
 const dayGrid = document.querySelector("#kinder-day-grid");
 const sideImage = document.querySelector("#kinder-side-image");
 const sideCaption = document.querySelector("#kinder-side-caption");
@@ -15,6 +21,7 @@ const sideTabs = [...document.querySelectorAll(".kinder-side-tab")];
 const pageAssetUrls = [
   "img/advent-kinder/front-closed.webp",
   "img/advent-kinder/back-closed.webp",
+  "img/advent-kinder/contents.webp",
   ...Object.values(calendarData.products).map((product) => product.image),
   ...Object.values(calendarData.days).filter((day) => day.type === "game")
     .map((day) => `img/advent-kinder/qr/${day.qr}`),
@@ -61,8 +68,32 @@ function refreshProgress() {
   nextUnlockText.textContent = openedDays.size >= TOTAL_DAYS
     ? "Всё открыто"
     : calendarState.unlockLabel(calendarController.nextUnlock(), new Date());
+  refreshFocus();
 }
 
+function refreshFocus() {
+  if (!focusTitle || !focusAction) return;
+  const candidate = Array.from({ length: TOTAL_DAYS }, (_, index) => index + 1)
+    .find((day) => !openedDays.has(day));
+  if (!candidate) {
+    focusKicker.textContent = "Календарь завершён";
+    focusTitle.textContent = "Все 31 сюрприз открыт";
+    focusStatus.textContent = "Ты прошла весь Kinder-декабрь.";
+    focusNumber.textContent = "31";
+    focusImage.src = "img/advent-kinder/contents.webp";
+    focusAction.disabled = true;
+    return;
+  }
+  const data = getDayData(candidate);
+  const available = calendarController.isDayAvailable(candidate);
+  focusKicker.textContent = available ? "Доступно сейчас" : "Ближайшее открытие";
+  focusTitle.textContent = `${data.type === "game" ? "Игра" : "Подарок"} №${candidate}`;
+  focusStatus.textContent = available ? "Можно открыть прямо сейчас." : getDayLabel(candidate);
+  focusNumber.textContent = String(candidate).padStart(2, "0");
+  focusAction.disabled = !available;
+  focusImage.src = data.type === "gift" ? calendarData.products[data.product].image : `img/advent-kinder/qr/${data.qr}`;
+  focusImage.alt = "";
+}
 function dayMarkup(day) {
   const data = getDayData(day);
   const opened = openedDays.has(day);
@@ -84,12 +115,15 @@ function renderDays() {
 }
 
 function renderSide(side) {
-  const front = side === "front";
-  sideImage.src = front ? "img/advent-kinder/front-closed.webp" : "img/advent-kinder/back-closed.webp";
-  sideImage.alt = front ? "Лицевая сторона календаря Kinder" : "Задняя сторона календаря Kinder";
-  sideCaption.textContent = front
-    ? "Лицевая сторона календаря Kinder."
-    : "Задняя сторона календаря Kinder с праздничной инструкцией.";
+  const sides = {
+    front: ["img/advent-kinder/front-closed.webp", "Лицевая сторона календаря Kinder."],
+    back: ["img/advent-kinder/back-closed.webp", "Задняя сторона календаря Kinder с праздничной инструкцией."],
+    contents: ["img/advent-kinder/contents.webp", "Внутри — 24 сладких подарка и 7 игр с QR-кодами."],
+  };
+  const [image, caption] = sides[side] || sides.front;
+  sideImage.src = image;
+  sideImage.alt = caption;
+  sideCaption.textContent = caption;
   sideTabs.forEach((tab) => {
     const selected = tab.dataset.side === side;
     tab.classList.toggle("is-active", selected);
@@ -168,6 +202,10 @@ modalConfirm.addEventListener("click", revealDay);
 modalCancel.addEventListener("click", () => dialog.close());
 modalClose.addEventListener("click", () => dialog.close());
 modalCloseResult.addEventListener("click", () => dialog.close());
+focusAction.addEventListener("click", () => {
+  const day = Number(focusNumber.textContent);
+  if (day && calendarController.isDayAvailable(day)) openDay(day, focusAction);
+});
 window.addEventListener("storage", (event) => {
   if (calendarState.isProgressKey(event.key)) refreshCalendar();
 });

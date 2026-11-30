@@ -1,9 +1,13 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#0f2d69" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Kinder Mix" />
     <meta name="description" content="Kinder Mix — адвент-календарь на 31 день: 24 сладких подарка и 7 игр." />
     <meta property="og:title" content="Kinder Mix — Адвенты" />
     <meta property="og:description" content="31 день, 24 сладких подарка и 7 игр по QR-кодам." />
@@ -27,6 +31,7 @@
   </head>
 
   <body class="kinder-is-loading">
+    <div class="kinder-status-bar" aria-hidden="true"></div>
     <div class="page-snow" aria-hidden="true"></div>
     <div class="kinder-loader" role="status" aria-live="polite" aria-label="Загружаем календарь Kinder Mix">
       <span class="kinder-loader-spinner" aria-hidden="true"></span>
@@ -55,6 +60,19 @@
         </div>
       </section>
 
+      <section id="kinder-focus-panel" class="kinder-focus-panel" aria-live="polite">
+        <div class="kinder-focus-copy">
+          <span id="kinder-focus-kicker" class="kinder-kicker">Ближайшее открытие</span>
+          <h2 id="kinder-focus-title">Подарок №1</h2>
+          <p id="kinder-focus-status">Он ждёт тебя в 06:00.</p>
+        </div>
+        <div class="kinder-focus-visual" aria-hidden="true">
+          <div id="kinder-focus-number" class="kinder-focus-number">01</div>
+          <img id="kinder-focus-image" class="kinder-focus-image" alt="" decoding="async" />
+        </div>
+        <button id="kinder-focus-action" class="kinder-focus-action" type="button" disabled>Открыть</button>
+      </section>
+
       <section class="kinder-box-section" aria-labelledby="kinder-box-title">
         <div class="kinder-section-heading">
           <div>
@@ -66,6 +84,7 @@
         <div class="kinder-side-tabs" role="tablist" aria-label="Сторона упаковки">
           <button class="kinder-side-tab is-active" type="button" role="tab" aria-selected="true" data-side="front">Лицевая</button>
           <button class="kinder-side-tab" type="button" role="tab" aria-selected="false" data-side="back">Задняя</button>
+          <button class="kinder-side-tab" type="button" role="tab" aria-selected="false" data-side="contents">Внутри</button>
         </div>
         <figure class="kinder-box-figure">
           <img id="kinder-side-image" src="img/advent-kinder/front-closed.webp" alt="Лицевая сторона календаря Kinder" decoding="async" />

@@ -6,6 +6,7 @@
   const randomizeSnowflake = (flake, initial = false) => {
     const duration = randomBetween(22, 38);
     const delay = initial ? -randomBetween(0, duration) : 0;
+    flake.style.setProperty("--top", `${randomBetween(-5, 105).toFixed(1)}%`);
     flake.style.setProperty("--left", `${randomBetween(-5, 105)}%`);
     flake.style.setProperty("--size", `${randomBetween(2, 6).toFixed(1)}px`);
     flake.style.setProperty("--opacity", randomBetween(0.25, 0.78).toFixed(2));
@@ -25,7 +26,7 @@
     randomizeSnowflake(flake, true);
     if (reducedMotion) {
       flake.classList.add("page-snowflake--static");
-      flake.style.setProperty("--static-top", `${randomBetween(4, 96).toFixed(1)}vh`);
+      flake.style.setProperty("--static-top", `${randomBetween(4, 96).toFixed(1)}%`);
     } else {
       flake.addEventListener("animationiteration", () => randomizeSnowflake(flake));
     }
