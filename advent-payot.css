@@ -4,6 +4,7 @@
   --payot-gold: #e8cf8b;
   --payot-cream: #f7f1e5;
   --payot-background: #20213a;
+  --payot-canvas: #2c2e4a;
   --payot-border: rgb(28 35 68 / 28%);
 }
 
@@ -20,24 +21,36 @@ html {
   overflow-x: clip;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  background:
-    linear-gradient(180deg, #2c2e4a 0%, #20213a 52%, #171827 100%) #171827;
-  background-repeat: no-repeat;
+  background: var(--payot-canvas);
   overscroll-behavior-y: auto;
 }
 
 body {
   position: relative;
+  isolation: isolate;
   min-width: 360px;
   max-width: 420px;
   min-height: 100dvh;
   margin: 0 auto;
   overflow-x: hidden;
-  background: transparent;
+  overscroll-behavior-y: auto;
+  background: var(--payot-canvas);
   color: var(--payot-navy);
   font-family: "Nunito", system-ui, sans-serif;
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 18% -5%, #383b59 0, transparent 28rem),
+    radial-gradient(circle at 100% 48%, #20213a 0, transparent 32rem),
+    var(--payot-canvas);
+  pointer-events: none;
+  content: "";
 }
 
 html::-webkit-scrollbar,
@@ -56,11 +69,18 @@ body.page-is-loading {
   left: 0;
   z-index: 1000;
   height: calc(env(safe-area-inset-top, 0px) + 5px);
+  overflow: hidden;
   border-bottom: 1px solid rgb(232 207 139 / 32%);
-  background: #2c2e4a;
+  background: var(--payot-canvas);
+  background-image: none;
   box-shadow: 0 2px 12px rgb(16 17 31 / 20%);
+  opacity: 1;
   pointer-events: none;
   transform: translateZ(0);
+}
+
+.payot-ios-blur-fix {
+  display: none;
 }
 
 a,
@@ -929,6 +949,31 @@ body.modal-open {
 @keyframes loader-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 560px) {
+  body::before {
+    top: calc(env(safe-area-inset-top, 0px) + 5px);
+  }
+
+  .payot-ios-blur-fix {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 2147483647;
+    display: block;
+    height: 11px;
+    background-color: var(--payot-canvas);
+    -webkit-background-clip: text;
+    background-clip: text;
+    pointer-events: none;
+  }
+
+  .top-blur-spacer {
+    height: calc(25px + env(safe-area-inset-top, 0px));
+    flex-basis: calc(25px + env(safe-area-inset-top, 0px));
   }
 }
 
