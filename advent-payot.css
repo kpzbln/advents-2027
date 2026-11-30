@@ -38,6 +38,20 @@ body.page-is-loading {
   overflow: hidden;
 }
 
+.payot-status-bar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1000;
+  height: calc(env(safe-area-inset-top, 0px) + 5px);
+  border-bottom: 1px solid rgb(232 207 139 / 32%);
+  background: #2c2e4a;
+  box-shadow: 0 2px 12px rgb(16 17 31 / 20%);
+  pointer-events: none;
+  transform: translateZ(0);
+}
+
 a,
 button {
   font: inherit;
