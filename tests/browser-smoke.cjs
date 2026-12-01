@@ -120,12 +120,12 @@ if (!browserPath) {
         const card = event.target.closest('.calendar-card');
         sessionStorage.setItem('test-tap-feedback', JSON.stringify({
           active: card.classList.contains('is-pressed'),
-          background: getComputedStyle(card).backgroundColor,
+          background: getComputedStyle(card, '::after').backgroundColor,
         }));
       }));
       await card.tap();
       await page.waitForURL(`${baseUrl}/advent-payot.html`);
-      assert.deepEqual(await page.evaluate(() => JSON.parse(sessionStorage.getItem('test-tap-feedback'))), { active: true, background: 'rgb(243, 217, 173)' });
+      assert.deepEqual(await page.evaluate(() => JSON.parse(sessionStorage.getItem('test-tap-feedback'))), { active: true, background: 'rgba(0, 0, 0, 0.14)' });
       await page.locator('#payot-focus-action').tap();
       await page.locator('.payot-gift-modal-confirm').tap();
       await page.locator('.payot-gift-result').waitFor();
