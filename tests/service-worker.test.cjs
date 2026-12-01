@@ -52,6 +52,7 @@ function worker(stores = new Map()) {
     URL, Response, AbortController, setTimeout, clearTimeout, caches,
     fetch: (...args) => network(...args),
     self: {
+      registration: { active: null },
       location: { origin: "https://example.test", href: `${base}service-worker.js` },
       addEventListener: (type, handler) => handlers.set(type, handler),
       skipWaiting: async () => {}, clients: { claim: async () => {} },
@@ -61,9 +62,9 @@ function worker(stores = new Map()) {
     },
   });
   vm.runInContext(fs.readFileSync("service-worker.js", "utf8"), context);
-  const run = async (type) => {
+  const run = async (type, data) => {
     let pending;
-    handlers.get(type)({ waitUntil(promise) { pending = promise; } });
+    handlers.get(type)({ data, waitUntil(promise) { pending = promise; } });
     await pending;
   };
   return {
@@ -88,6 +89,19 @@ test("first successful install caches all PAYOT gift pairs and pages for offline
   assert.equal(page.status, 200);
   assert.match(await page.text(), /cached/);
   for (const file of images) assert.equal((await sw.fetch(request(file))).status, 200);
+});
+
+test("an update stays waiting until the page allows activation", async () => {
+  const sw = worker();
+  sw.context.self.registration.active = {};
+  let activations = 0;
+  sw.context.self.skipWaiting = async () => { activations++; };
+  await sw.run("install");
+  assert.equal(activations, 0);
+  await sw.run("message", { type: "OTHER_MESSAGE" });
+  assert.equal(activations, 0);
+  await sw.run("message", { type: "ACTIVATE_UPDATE" });
+  assert.equal(activations, 1);
 });
 
 test("runtime caches successful responses and rejects 404/500 responses", async () => {

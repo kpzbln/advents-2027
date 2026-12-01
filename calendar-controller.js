@@ -8,9 +8,11 @@
 
     function schedule() {
       window.clearTimeout(refreshTimer);
-      const next = state.nextUnlock(id, openedDays, new Date());
-      if (!next) return;
-      const delay = Math.max(next.getTime() - Date.now() + 50, 1000);
+      const now = new Date();
+      const next = state.nextUnlock(id, openedDays, now);
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const nextRefresh = Math.min(next?.getTime() ?? Infinity, midnight.getTime());
+      const delay = Math.max(nextRefresh - now.getTime() + 50, 1000);
       refreshTimer = window.setTimeout(() => {
         refresh();
       }, delay);

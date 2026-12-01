@@ -2,6 +2,7 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
+    <script src="access.js"></script>
     <script>
       history.scrollRestoration = "manual";
     </script>
@@ -13,7 +14,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Kinder Mix" />
+    <meta name="apple-mobile-web-app-title" content="А" />
     <meta
       name="description"
       content="Kinder Mix — адвент-календарь на 31 день: 24 сладких подарка и 7 игр."
@@ -31,14 +32,15 @@
     <link rel="apple-touch-icon" href="img/pwa/apple-touch-icon.png" />
     <link rel="stylesheet" href="fonts/fonts.css" />
     <link rel="stylesheet" href="advent-kinder.css" />
+    <link rel="stylesheet" href="advent-effects.css" />
     <link rel="stylesheet" href="advent-snow.css" />
     <title>Kinder Mix — Адвенты</title>
   </head>
 
-  <body class="kinder-is-loading">
+  <body class="kinder-is-loading" data-calendar-theme="kinder">
     <header class="kinder-status-bar">
       <nav class="kinder-home-link-wrap" aria-label="Навигация календаря">
-        <a class="kinder-back-link" href="index.html">← Все календари</a>
+        <a class="kinder-back-link" href="calendars.html">← Все календари</a>
       </nav>
     </header>
     <div class="kinder-ios-blur-fix" aria-hidden="true"></div>
@@ -139,6 +141,9 @@
           ×
         </button>
         <div class="kinder-confirmation">
+          <div class="kinder-opening-preview" aria-hidden="true">
+            <span class="advent-parcel"><span class="advent-parcel-lid"></span></span>
+          </div>
           <span id="kinder-modal-kicker" class="kinder-kicker"
             >Подарок Kinder</span
           >
@@ -187,6 +192,7 @@
     <script src="calendar-data.js"></script>
     <script src="page-resources.js"></script>
     <script src="modal-dialog.js"></script>
+    <script src="advent-effects.js"></script>
     <script src="advent-snow.js"></script>
     <script src="advent-kinder.js"></script>
     <script src="pwa.js"></script>

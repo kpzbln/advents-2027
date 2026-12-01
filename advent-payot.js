@@ -81,10 +81,12 @@ const updateCalendarMeta = () => {
 };
 
 const updateProgress = () => {
+  if (globalThis.AdventEffects) return AdventEffects.progress(progressText, openedDays.size, TOTAL_DAYS, giftModal);
   progressText.textContent = `Открыто ${openedDays.size} из ${TOTAL_DAYS}`;
 };
 
 const getFocusDay = () => {
+  if (openedDays.size === TOTAL_DAYS) return null;
   const available = gifts.find(
     (gift) => !openedDays.has(gift.day) && isGiftAvailable(gift.day),
   );
@@ -99,6 +101,20 @@ const getFocusDay = () => {
 };
 
 const updateFocusPanel = (day) => {
+  if (!focusPanel) return;
+  const complete = openedDays.size === TOTAL_DAYS;
+  focusPanel.dataset.complete = String(complete);
+  if (complete) {
+    focusPanel.dataset.opened = "false";
+    focusPanel.dataset.available = "false";
+    focusPanel.dataset.day = "";
+    focusKicker.textContent = "Календарь завершён";
+    focusTitle.textContent = "Все 24 средства открыты";
+    focusStatus.textContent = "Твоя коллекция PAYOT собрана. Все средства можно посмотреть ниже.";
+    focusAction.disabled = true;
+    focusAction.textContent = "Все окошки открыты";
+    return;
+  }
   const gift = gifts.find((candidate) => candidate.day === day);
   if (!gift || !focusPanel) {
     return;
@@ -166,6 +182,7 @@ const showGiftResult = (gift) => {
 };
 
 const openGiftModal = (day, trigger) => {
+  if (globalThis.AdventEffects?.busy(giftModal)) return;
   const gift = gifts.find((candidate) => candidate.day === day);
   if (!gift || !giftModal || !isGiftAvailable(day)) {
     return;
@@ -188,19 +205,28 @@ const closeGiftModal = () => {
 };
 
 const revealGift = () => {
-  if (!activeDay || !isGiftAvailable(activeDay)) {
+  if (!activeDay || !isGiftAvailable(activeDay) || openedDays.has(activeDay) || globalThis.AdventEffects?.busy(giftModal)) {
     return;
   }
 
-  openedDays.add(activeDay);
+  const day = activeDay;
+  openedDays.add(day);
   saveOpenedDays();
   renderGiftGrid();
   updateProgress();
   updateCalendarMeta();
   updateFocusPanel(getFocusDay());
-  const gift = gifts.find((candidate) => candidate.day === activeDay);
+  const gift = gifts.find((candidate) => candidate.day === day);
   if (gift) {
-    showGiftResult(gift);
+    const reveal = () => {
+      showGiftResult(gift);
+      globalThis.AdventEffects?.reveal(giftResult);
+    };
+    if (globalThis.AdventEffects) {
+      AdventEffects.unwrap(giftModal, document.querySelector(".payot-modal-box-frame"), reveal);
+      AdventEffects.afterClose(giftModal, () => AdventEffects.reveal(giftGrid.querySelector(`[data-day="${day}"]`)));
+      if (openedDays.size === TOTAL_DAYS) AdventEffects.finale(giftModal);
+    } else reveal();
   }
 };
 
@@ -283,6 +309,7 @@ const finishLoading = () => {
 
   pageLoader.classList.add("is-hidden");
   document.body.classList.remove("page-is-loading");
+  if (focusPanel.dataset.opened !== "true") globalThis.AdventEffects?.shine(focusAction);
   window.setTimeout(() => pageLoader.remove(), 420);
 };
 
@@ -293,7 +320,8 @@ const cameFromMainPage = () => {
       referrerUrl &&
         referrerUrl.origin === window.location.origin &&
         (referrerUrl.pathname.endsWith("/") ||
-          referrerUrl.pathname.endsWith("/index.html")),
+          referrerUrl.pathname.endsWith("/index.html") ||
+          referrerUrl.pathname.endsWith("/calendars.html")),
     );
   } catch {
     return false;
@@ -362,6 +390,7 @@ window.addEventListener("storage", (event) => {
 });
 window.addEventListener("pageshow", () => {
   refreshCalendar();
+  window.requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
 });
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {

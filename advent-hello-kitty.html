@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ru">
   <head>
+    <script src="access.js"></script>
     <link rel="stylesheet" href="fonts/fonts.css" />
     <meta name="description" content="Адвент-календарь Hello Kitty с ежедневными открытиями" />
         <meta property="og:title" content="Hello Kitty — Адвенты" />
@@ -18,14 +19,15 @@
     <meta name="theme-color" content="#dff3ff" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Адвенты" />
+    <meta name="apple-mobile-web-app-title" content="А" />
 
     <title>Hello Kitty — Адвенты</title>
 
         <link rel="stylesheet" href="advent-hello-kitty.css" />
+    <link rel="stylesheet" href="advent-effects.css" />
   </head>
 
-  <body class="page-is-loading">
+  <body class="page-is-loading" data-calendar-theme="hello-kitty">
     <div class="page-loader" role="status" aria-live="polite">
       <div class="page-loader-content">
         <div class="page-loader-spinner" aria-hidden="true"></div>
@@ -49,7 +51,7 @@
 
     <div class="page-content">
       <div class="calendar-home-link-wrap">
-        <a class="calendar-home-link" href="index.html">← Все календари</a>
+        <a class="calendar-home-link" href="calendars.html">← Все календари</a>
       </div>
       <div class="calendar-intro">
         <div class="hello-kitty-logo"></div>
@@ -299,6 +301,7 @@
     <script src="calendar-data.js"></script>
     <script src="page-resources.js"></script>
     <script src="modal-dialog.js"></script>
+    <script src="advent-effects.js"></script>
     <script src="advent-hello-kitty.js"></script>
         <script src="pwa.js"></script>
   </body>

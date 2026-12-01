@@ -329,6 +329,24 @@ body.page-is-loading .calendar-home-link {
   align-items: center;
 }
 
+.payot-focus-complete-mark {
+  display: none;
+  width: 92px;
+  height: 116px;
+  place-items: center;
+  border: 1px solid rgb(237 206 148 / 45%);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgb(237 206 148 / 14%), rgb(237 206 148 / 3%));
+  color: #edce94;
+  font-size: 58px;
+}
+
+.payot-focus-panel[data-complete="true"] .payot-focus-box-frame,
+.payot-focus-panel[data-complete="true"] .payot-focus-product-frame { display: none; }
+.payot-focus-panel[data-complete="true"] .payot-focus-complete-mark { display: grid; }
+.payot-focus-panel[data-complete="true"] .payot-focus-visual { grid-template-columns: 1fr; justify-items: center; }
+.payot-focus-panel[data-complete="true"][data-available="false"] { opacity: 1; }
+
 .payot-focus-action {
   grid-column: 1 / -1;
   width: 100%;

@@ -22,8 +22,12 @@ self.addEventListener("install", (event) => {
         await cache.put(url, response);
       }
     }));
-    await self.skipWaiting();
+    if (!self.registration.active) await self.skipWaiting();
   })());
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "ACTIVATE_UPDATE") event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener("activate", (event) => {

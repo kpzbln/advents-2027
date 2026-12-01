@@ -56,6 +56,7 @@ const pageSnow = document.querySelector(".page-snow");
         pageLoadingFinished = true;
         pageLoader.classList.add("is-hidden");
         document.body.classList.remove("page-is-loading");
+        globalThis.AdventEffects?.shine(giftDoors.find(door => door.classList.contains("calendar-door-available")));
         window.requestAnimationFrame(playPageEntryAnimation);
         window.setTimeout(() => pageLoader.remove(), 420);
       };
@@ -163,6 +164,7 @@ const progressText = document.querySelector(".calendar-progress-text");
 
       const updateProgress = () => {
         const openedCount = openedGiftDays.size;
+        if (globalThis.AdventEffects) return AdventEffects.progress(progressText, openedCount, 24, giftModal);
         progressText.textContent = `\u041e\u0442\u043a\u0440\u044b\u0442\u043e ${openedCount} \u0438\u0437 24`;
       };
 
@@ -376,6 +378,7 @@ const progressText = document.querySelector(".calendar-progress-text");
       };
 
       const openGiftModal = (view, door) => {
+        if (globalThis.AdventEffects?.busy(giftModal)) return;
         if (!isGiftAvailable(door.dataset.day)) {
           return;
         }
@@ -391,11 +394,12 @@ const progressText = document.querySelector(".calendar-progress-text");
       };
 
       const revealGift = () => {
-        if (!activeDoor || !activeGift) {
+        if (!activeDoor || !activeGift || openedGiftDays.has(activeDoor.dataset.day) || globalThis.AdventEffects?.busy(giftModal)) {
           return;
         }
 
-        const day = activeDoor.dataset.day;
+        const door = activeDoor;
+        const day = door.dataset.day;
         openedGiftDays.add(day);
         markDoorOpened(activeDoor, activeGift);
         activeDoor.classList.add("gift-just-opened");
@@ -405,7 +409,17 @@ const progressText = document.querySelector(".calendar-progress-text");
         saveOpenedGiftDays();
         updateProgress();
         updateCalendarMeta();
-        openGiftModal("gift", activeDoor);
+        const reveal = () => {
+          openGiftModal("gift", door);
+        };
+        if (globalThis.AdventEffects) {
+          AdventEffects.unwrap(giftModal, giftConfirmationPreview, () => {
+            // The result uses the original door even if the user closed the dialog.
+            showOpenedGift(day);
+            giftDialog.focusInitial();
+          });
+          if (openedGiftDays.size === 24) AdventEffects.finale(giftModal);
+        } else reveal();
       };
 
       const playGiftClickShine = (door) => {

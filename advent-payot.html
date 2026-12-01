@@ -2,6 +2,8 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
+    <script>history.scrollRestoration = "manual";</script>
+    <script src="access.js"></script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
@@ -10,7 +12,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="PAYOT" />
+    <meta name="apple-mobile-web-app-title" content="А" />
     <meta
       name="description"
       content="Адвент-календарь PAYOT — уютный декабрь с ежедневными открытиями"
@@ -31,14 +33,15 @@
     <link rel="apple-touch-icon" href="img/pwa/apple-touch-icon.png" />
     <link rel="stylesheet" href="fonts/fonts.css" />
     <link rel="stylesheet" href="advent-payot.css" />
+    <link rel="stylesheet" href="advent-effects.css" />
     <link rel="stylesheet" href="advent-snow.css" />
     <title>PAYOT — Адвенты</title>
   </head>
 
-  <body class="page-is-loading">
+  <body class="page-is-loading" data-calendar-theme="payot">
     <header class="payot-status-bar">
       <nav class="calendar-home-link-wrap" aria-label="Навигация календаря">
-        <a class="calendar-home-link" href="index.html">← Все календари</a>
+        <a class="calendar-home-link" href="calendars.html">← Все календари</a>
       </nav>
     </header>
     <div class="payot-ios-blur-fix" aria-hidden="true"></div>
@@ -112,6 +115,7 @@
             </p>
           </div>
           <div class="payot-focus-visual" aria-hidden="true">
+            <div class="payot-focus-complete-mark">✦</div>
             <div class="payot-focus-box-frame">
               <img
                 id="payot-focus-box"
@@ -238,6 +242,7 @@
     <script src="calendar-data.js"></script>
     <script src="page-resources.js"></script>
     <script src="modal-dialog.js"></script>
+    <script src="advent-effects.js"></script>
     <script src="advent-snow.js"></script>
     <script src="advent-payot.js"></script>
     <script src="pwa.js"></script>

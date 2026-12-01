@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="access.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#fff0d2" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="А" />
+    <meta
+      name="description"
+      content="Три новогодних адвент-календаря для уютного декабря"
+    />
+    <meta property="og:title" content="Адвенты — уютный декабрь" />
+    <meta property="og:description" content="Три адвент-календаря для уютного декабря" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="img/pwa/icon-512.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>А</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="img/pwa/icon-192.webp" type="image/webp" />
+    <link rel="apple-touch-icon" href="img/pwa/apple-touch-icon.png" />
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <link rel="stylesheet" href="main-page.css" />
+    <link rel="stylesheet" href="advent-effects.css" />
+    <link rel="stylesheet" href="advent-snow.css" />
+  </head>
+  <body class="is-loading">
+    <div class="page-snow" aria-hidden="true"></div>
+    <a class="skip-link" href="#calendar-list">Перейти к календарям</a>
+    <div class="app-shell">
+      <div id="loading-screen" class="loading-screen" role="status" aria-live="polite" aria-label="Загружаем календари">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <p class="loading-label">Загружаем календари…</p>
+      </div>
+      <main id="selection-page" class="page" aria-labelledby="page-title">
+        <header class="site-header">
+          <div class="header-main">
+            <img class="header-heart" src="img/main-page/left-heart.webp" alt="" width="192" height="108" />
+            <h1 id="page-title" class="site-title">Адвенты</h1>
+            <img class="header-heart" src="img/main-page/right-heart.webp" alt="" width="192" height="108" />
+          </div>
+          <p class="site-subtitle">Три календаря, один уютный декабрь</p>
+        </header>
+
+        <ul id="calendar-list" class="calendar-list" aria-label="Адвент-календари"></ul>
+
+        <div class="bottom-illustration" aria-hidden="true">
+          <img
+            src="img/main-page/love-is-image.webp"
+            alt=""
+            width="1023"
+            height="385"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </main>
+
+    </div>
+
+    <script src="app-config.js"></script>
+    <script src="calendar-state.js"></script>
+    <script src="calendar-controller.js"></script>
+    <script src="page-resources.js"></script>
+    <script src="advent-snow.js"></script>
+    <script src="main-page.js"></script>
+    <script src="pwa.js"></script>
+  </body>
+</html>

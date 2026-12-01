@@ -57,7 +57,8 @@ function getDayLabel(day, now = new Date()) {
 }
 
 function refreshProgress() {
-  progressText.textContent = `Открыто ${openedDays.size} из ${TOTAL_DAYS}`;
+  if (globalThis.AdventEffects) AdventEffects.progress(progressText, openedDays.size, TOTAL_DAYS, modal);
+  else progressText.textContent = `Открыто ${openedDays.size} из ${TOTAL_DAYS}`;
   currentDateText.textContent = dateFormatter.format(new Date());
   nextUnlockText.textContent = openedDays.size >= TOTAL_DAYS
     ? "Всё открыто"
@@ -160,6 +161,7 @@ function showResult(day, data) {
 }
 
 function openDay(day, trigger) {
+  if (globalThis.AdventEffects?.busy(modal)) return;
   if (!calendarController.isDayAvailable(day)) return;
   const data = getDayData(day);
   if (!data) return;
@@ -174,11 +176,24 @@ function openDay(day, trigger) {
 }
 
 function revealDay() {
-  if (!activeDay || !activeData) return;
+  if (!activeDay || !activeData || openedDays.has(activeDay) || globalThis.AdventEffects?.busy(modal)) return;
+  const day = activeDay;
+  const data = activeData;
   openedDays = calendarController.save(new Set([...openedDays, activeDay]));
   refreshProgress();
   renderDays();
-  showResult(activeDay, activeData);
+  const reveal = () => {
+    showResult(day, data);
+    dialog.focusInitial();
+    if (globalThis.AdventEffects) {
+      AdventEffects.reveal(modalResult);
+      AdventEffects.kinder(document.querySelector(".kinder-result-art"), data.type === "game");
+    }
+  };
+  if (globalThis.AdventEffects) {
+    AdventEffects.unwrap(modal, document.querySelector(".kinder-opening-preview"), reveal);
+    if (openedDays.size === TOTAL_DAYS) AdventEffects.finale(modal);
+  } else reveal();
 }
 
 function refreshCalendar(fromController = false) {
@@ -213,6 +228,7 @@ calendarController.start();
 
 PageResources.ready(pageAssetUrls).then(() => {
   document.body.classList.remove("kinder-is-loading");
+  globalThis.AdventEffects?.shine(focusAction);
   pageLoader.classList.add("is-hidden");
   window.setTimeout(() => pageLoader.remove(), 360);
 });

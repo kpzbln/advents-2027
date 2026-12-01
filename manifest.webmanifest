@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Адвенты — три календаря",
-  "short_name": "Адвенты",
-  "description": "Три уютных адвент-календаря для декабря",
+  "name": "А",
+  "short_name": "А",
+  "description": "Маленький секрет для тебя",
   "lang": "ru",
   "start_url": "./index.html",
   "scope": "./",

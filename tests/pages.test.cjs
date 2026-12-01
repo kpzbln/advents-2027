@@ -52,6 +52,7 @@ function page(script, storage, initialTime) {
   const elements = new Map();
   const events = {};
   const intervals = [];
+  const delays = [];
   const document = {
     fonts: { ready: Promise.resolve(), load: () => Promise.resolve() },
     querySelector(selector) {
@@ -73,7 +74,7 @@ function page(script, storage, initialTime) {
     window: {
       location: { hash: "", origin: "https://example.test", replace() {} },
       history: { length: 1 },
-      setTimeout: (fn) => { intervals.push(fn); return intervals.length; },
+      setTimeout: (fn, delay) => { intervals.push(fn); delays.push(delay); return intervals.length; },
       clearTimeout: () => {},
       setInterval: (fn) => intervals.push(fn),
       addEventListener: (type, fn) => { events[type] = fn; },
@@ -83,7 +84,7 @@ function page(script, storage, initialTime) {
   for (const file of ["app-config.js", "calendar-state.js", "calendar-controller.js", "calendar-data.js", "page-resources.js", "modal-dialog.js", script]) {
     vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: file });
   }
-  return { context, elements, events, now, intervals };
+  return { context, elements, events, now, intervals, delays };
 }
 
 test("opening a PAYOT gift updates the same progress on the landing page and in preview", () => {
@@ -146,6 +147,22 @@ test("PAYOT preview opens today's gift and changes to view product after opening
   assert.equal(payot.elements.get(".payot-gift-result").hidden, false);
 });
 
+test("midnight updates the displayed date and tomorrow label without unlocking before 06:00", () => {
+  const storage = new Map([["advent-opened-payot", "[1]"]]);
+  const time = new Date(2026, 11, 1, 23, 59, 59);
+  const landing = page("main-page.js", storage, time);
+  const payot = page("advent-payot.js", storage, time);
+  assert.equal(payot.delays[0], 1050);
+  assert.equal(payot.elements.get("#next-unlock-text").textContent, "Завтра в 06:00");
+  landing.now.value = payot.now.value = new Date(2026, 11, 2, 0, 0, 1);
+  landing.intervals.slice().forEach(callback => callback());
+  payot.intervals[0]();
+  assert.equal(payot.elements.get("#current-date-text").textContent, "2 декабря");
+  assert.equal(payot.elements.get("#next-unlock-text").textContent, "Сегодня в 06:00");
+  assert.match(landing.elements.get("#calendar-list").innerHTML, /Сегодня в 06:00/);
+  assert.equal(vm.runInContext("isGiftAvailable(2)", payot.context), false);
+});
+
 test("PAYOT lists opened and available gifts newest first and hides future gifts", () => {
   const payot = page("advent-payot.js", new Map([["advent-opened-payot", "[1,2,3,4]"]]), new Date(2026, 11, 19, 6));
   const cards = payot.elements.get("#payot-gift-grid").cards;
@@ -172,4 +189,21 @@ test("PAYOT image error shows a placeholder and the next gift resets it", () => 
   cards[1].events.click();
   assert.equal(image.hidden, false);
   assert.equal(placeholder.hidden, true);
+});
+
+test("PAYOT shows completion on load and immediately after opening the last gift", () => {
+  const all = Array.from({ length: 24 }, (_, index) => index + 1);
+  const completed = page("advent-payot.js", new Map([["advent-opened-payot", JSON.stringify(all)]]), new Date(2026, 11, 31, 12));
+  assert.equal(completed.elements.get("#payot-focus-panel").dataset.complete, "true");
+  assert.equal(completed.elements.get("#payot-focus-title").textContent, "Все 24 средства открыты");
+  assert.equal(completed.elements.get("#payot-focus-action").disabled, true);
+  assert.equal(completed.elements.get("#payot-focus-panel").dataset.day, "");
+  const last = page("advent-payot.js", new Map([["advent-opened-payot", JSON.stringify(all.slice(0, -1))]]), new Date(2026, 11, 24, 6));
+  assert.equal(last.elements.get("#payot-focus-panel").dataset.complete, "false");
+  last.elements.get("#payot-focus-action").events.click();
+  last.elements.get(".payot-gift-modal-confirm").events.click();
+  assert.equal(last.elements.get("#payot-focus-kicker").textContent, "Календарь завершён");
+  assert.equal(last.elements.get("#payot-focus-action").textContent, "Все окошки открыты");
+  assert.equal(last.elements.get("#payot-focus-action").disabled, true);
+  assert.equal(last.elements.get(".calendar-progress-text").textContent, "Открыто 24 из 24");
 });

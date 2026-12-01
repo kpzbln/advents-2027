@@ -56,9 +56,10 @@ if (!browserPath) {
     server?.kill();
   });
 
-  async function newPage(fixedDate = [2026, 10, 26, 12, 0, 0]) {
+  async function newPage(fixedDate = [2026, 10, 26, 12, 0, 0], authorized = true) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.addInitScript(({ dateParts }) => {
+    await page.addInitScript(({ dateParts, authorized }) => {
+      if (authorized) localStorage.setItem("advents-entrance-v1", "ready");
       const NativeDate = Date;
       const fixedTime = new NativeDate(...dateParts).getTime();
       class FixedDate extends NativeDate {
@@ -71,7 +72,7 @@ if (!browserPath) {
         }
       }
       globalThis.Date = FixedDate;
-    }, { dateParts: fixedDate });
+    }, { dateParts: fixedDate, authorized });
     return page;
   }
 
@@ -79,12 +80,116 @@ if (!browserPath) {
     const page = await newPage();
     await page.goto(`${baseUrl}/index.html`, { waitUntil: "domcontentloaded" });
     await page.locator("#calendar-list").waitFor();
-    assert.equal(await page.title(), "Адвенты — уютный декабрь");
+    assert.equal(await page.title(), "А");
     const kinder = page.locator('[data-calendar-id="kinder-mix"]');
     assert.equal(await kinder.evaluate((element) => element.tagName), "A");
     assert.equal(await kinder.getAttribute("href"), "advent-kinder.html");
     assert.match(await kinder.textContent(), /Открыто 0 из 31/);
     await page.close();
+  });
+
+  test("old calendar links redirect to standalone pages without changing progress", async () => {
+    const page = await newPage([2026, 11, 31, 12, 0, 0]);
+    try {
+      for (const [id, file] of [["hello-kitty", "advent-hello-kitty.html"], ["payot", "advent-payot.html"], ["kinder-mix", "advent-kinder.html"]]) {
+        await page.goto(`${baseUrl}/index.html#calendar/${id}`);
+        await page.waitForURL(`${baseUrl}/${file}`);
+        assert.match(await page.locator(".calendar-progress-text, .kinder-progress").textContent(), /Открыто 0 из/);
+      }
+      await page.goto(`${baseUrl}/index.html`);
+      assert.equal(await page.locator("#calendar-page, #day-grid, #toast").count(), 0);
+      await page.evaluate(() => { location.hash = "calendar/payot"; });
+      await page.waitForURL(`${baseUrl}/advent-payot.html`);
+      assert.equal(await page.locator(".calendar-progress-text").textContent(), "Открыто 0 из 24");
+    } finally { await page.close(); }
+  });
+
+  test("secret entrance reveals the letter only after the code, then remembers the completed welcome", async () => {
+    const page = await newPage(undefined, false);
+    try {
+      await page.goto(`${baseUrl}/index.html`);
+      assert.equal(await page.title(), "А");
+      assert.equal(await page.locator("#access-page").isVisible(), true);
+      assert.equal(await page.locator("#welcome-page").isVisible(), false);
+      assert.equal(await page.locator(".calendar-card").count(), 0);
+      const manifest = await (await page.request.get(`${baseUrl}/manifest.webmanifest`)).json();
+      assert.equal(manifest.name, "А");
+      assert.equal(manifest.short_name, "А");
+      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+      await page.context().setOffline(true);
+      await page.locator("#access-code").fill("wrong");
+      await page.locator('#access-form button').click();
+      assert.equal(await page.locator("#access-code").getAttribute("aria-invalid"), "true");
+      assert.equal(await page.locator("#welcome-page").isVisible(), false);
+      await page.locator("#access-code").fill("advents2027");
+      await page.locator('#access-form button').click();
+      assert.equal(await page.locator(".secret-card").evaluate(element => element.classList.contains("is-opening")), true);
+      assert.equal(await page.locator("#access-form").evaluate(element => element.inert), true);
+      assert.equal(await page.locator("#welcome-page").isVisible(), false);
+      await page.locator("#access-form").evaluate(form => form.requestSubmit());
+      await page.locator("#welcome-page").waitFor();
+      assert.equal(await page.locator("#access-page").isVisible(), false);
+      assert.equal(await page.locator("#access-code").inputValue(), "");
+      await page.reload();
+      await page.locator("#welcome-page").waitFor();
+      await page.locator("#begin-december").click();
+      await page.waitForURL(`${baseUrl}/calendars.html`);
+      await page.locator(".calendar-card").first().waitFor();
+      await page.goto(`${baseUrl}/index.html`);
+      await page.waitForURL(`${baseUrl}/calendars.html`);
+      assert.equal(await page.evaluate(() => localStorage.getItem("advents-entrance-v1")), "ready");
+    } finally { await page.close(); }
+  });
+
+  test("direct calendar links return to the secret entrance until the letter is completed", async () => {
+    const page = await newPage(undefined, false);
+    try {
+      for (const file of ["calendars.html", "advent-hello-kitty.html", "advent-payot.html", "advent-kinder.html"]) {
+        await page.goto(`${baseUrl}/${file}`);
+        await page.waitForURL(`${baseUrl}/index.html`);
+        await page.locator("#access-form").waitFor();
+      }
+      await page.goto(`${baseUrl}/index.html#calendar/kinder-mix`);
+      await page.locator("#access-code").fill("advents2027");
+      await page.locator('#access-form button').click();
+      await page.locator("#welcome-page").waitFor();
+      await page.goto(`${baseUrl}/advent-payot.html`);
+      await page.waitForURL(`${baseUrl}/index.html`);
+      await page.locator("#welcome-page").waitFor();
+      await page.locator("#begin-december").click();
+      await page.waitForURL(`${baseUrl}/calendars.html`);
+    } finally { await page.close(); }
+  });
+
+  test("the letter fits the iPhone canvas with regular text, and reduced motion skips unsealing", async () => {
+    const page = await newPage(undefined, false);
+    try {
+      await page.setViewportSize({ width: 393, height: 852 });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(`${baseUrl}/index.html`);
+      await page.locator("#access-code").fill("advents2027");
+      await page.locator('#access-form button').click();
+      await page.locator("#welcome-page").waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const letter = await page.evaluate(() => {
+        const copy = document.querySelector(".letter-copy");
+        const style = getComputedStyle(copy);
+        const button = document.querySelector("#begin-december").getBoundingClientRect();
+        return {
+          fontSize: style.fontSize, weight: style.fontWeight,
+          localFont: document.fonts.check('400 16px "Nunito Letter"'),
+          bottom: button.bottom, height: innerHeight,
+          overflow: document.documentElement.scrollWidth > innerWidth,
+          animating: document.querySelector(".secret-card").getAnimations({ subtree: true }).length,
+        };
+      });
+      assert.equal(letter.fontSize, "16px");
+      assert.equal(letter.weight, "400");
+      assert.equal(letter.localFont, true);
+      assert.ok(letter.bottom < letter.height - 24);
+      assert.equal(letter.overflow, false);
+      assert.equal(letter.animating, 0);
+    } finally { await page.close(); }
   });
 
   test("Hello Kitty uses the shared progress wording and daily lock state", async () => {
@@ -159,6 +264,7 @@ if (!browserPath) {
     await page.goto(`${baseUrl}/advent-kinder.html`, { waitUntil: "domcontentloaded" });
     await page.locator('.kinder-day[data-day="1"]').click();
     await page.locator(".kinder-modal-confirm").click();
+    await page.locator(".kinder-result").waitFor();
     assert.equal(await page.locator("#kinder-modal-result-title").textContent(), "Kinder Mini Eggs");
     assert.equal(await page.locator(".kinder-progress").textContent(), "Открыто 1 из 31");
     await page.locator(".kinder-modal-close-result").click();
@@ -201,7 +307,7 @@ if (!browserPath) {
         assert.match(await page.locator("#kinder-modal-category").textContent(), /· 1 шт\.$/);
         assert.ok((await page.locator("#kinder-modal-result-description").textContent()).length > 40);
         await page.waitForFunction(() => document.querySelector("#kinder-modal-image").naturalWidth > 0);
-        frameHeights.push((await page.locator(".kinder-result-art").boundingBox()).height);
+        frameHeights.push(Number((await page.locator(".kinder-result-art").boundingBox()).height.toFixed(2)));
         await page.locator(".kinder-modal-close-result").click();
         await page.locator(".kinder-modal").waitFor({ state: "hidden" });
       }
@@ -237,14 +343,15 @@ if (!browserPath) {
       assert.equal(canvas.pseudoPosition, "fixed");
       assert.equal(canvas.overflow, false);
       await button.click();
-      await page.waitForURL("**/index.html");
+      await page.waitForURL("**/calendars.html");
     } finally { await page.close(); }
   });
 
-  test("Kinder starts at the top after reload and history navigation, preserving scroll while in use", async () => {
-    const page = await newPage([2026, 11, 5, 6, 0, 0]);
+  for (const [file, loadingClass] of [["advent-kinder.html", "kinder-is-loading"], ["advent-payot.html", "page-is-loading"]]) {
+  test(`${file} starts at the top after reload and history navigation, preserving scroll while in use`, async () => {
+    const page = await newPage([2026, 11, 24, 6, 0, 0]);
     const assertTop = async () => {
-      await page.locator("body:not(.kinder-is-loading)").waitFor();
+      await page.locator(`body:not(.${loadingClass})`).waitFor();
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       assert.equal(await page.evaluate(() => scrollY), 0);
     };
@@ -253,7 +360,7 @@ if (!browserPath) {
       assert.ok(await page.evaluate(() => scrollY > 100));
     };
     try {
-      await page.goto(`${baseUrl}/advent-kinder.html`);
+      await page.goto(`${baseUrl}/${file}`);
       await assertTop();
       await scrollDown();
       await page.reload();
@@ -265,6 +372,25 @@ if (!browserPath) {
       await page.goto(`${baseUrl}/index.html`);
       await page.goBack();
       await assertTop();
+    } finally { await page.close(); }
+  });
+  }
+
+  test("completed PAYOT replaces the focus gift with completion and still lets every opened product be viewed", async () => {
+    const page = await newPage([2026, 11, 31, 12, 0, 0]);
+    try {
+      await page.addInitScript(() => localStorage.setItem("advent-opened-payot", JSON.stringify(Array.from({ length: 24 }, (_, index) => index + 1))));
+      await page.goto(`${baseUrl}/advent-payot.html`);
+      await page.locator("body:not(.page-is-loading)").waitFor();
+      assert.equal(await page.locator("#payot-focus-title").textContent(), "Все 24 средства открыты");
+      assert.equal(await page.locator("#payot-focus-action").isDisabled(), true);
+      assert.equal(await page.locator(".payot-focus-complete-mark").isVisible(), true);
+      assert.equal(await page.locator("#payot-focus-box").isVisible(), false);
+      assert.equal(await page.locator("#payot-focus-product").isVisible(), false);
+      assert.equal(await page.locator(".payot-gift-card").count(), 24);
+      await page.locator('.payot-gift-card[data-day="1"]').click();
+      await page.locator(".payot-gift-result").waitFor();
+      assert.ok((await page.locator("#payot-modal-title").textContent()).length > 0);
     } finally { await page.close(); }
   });
 
@@ -294,8 +420,152 @@ if (!browserPath) {
     } finally { await page.close(); }
   });
 
+  const effectCalendars = [
+    { file: "advent-payot.html", overlay: ".payot-gift-modal", trigger: '#payot-focus-action', confirm: '.payot-gift-modal-confirm', close: '.payot-gift-modal-close', result: '.payot-gift-result', key: 'advent-opened-payot', total: 24 },
+    { file: "advent-hello-kitty.html", overlay: ".gift-modal", trigger: '[data-day="1"]', confirm: '.gift-modal-confirm', close: '.gift-modal-close', result: '.gift-result', key: 'hello-kitty-opened-gifts', total: 24 },
+    { file: "advent-kinder.html", overlay: ".kinder-modal", trigger: '#kinder-focus-action', confirm: '.kinder-modal-confirm', close: '.kinder-modal-close', result: '.kinder-result', key: 'advent-opened-kinder-mix-v2', total: 31 },
+  ];
+
+  test("unpacking saves once, delays the reveal, and survives closing during the animation in every calendar", async () => {
+    for (const calendar of effectCalendars) {
+      const page = await newPage([2026, 11, 31, 12, 0, 0]);
+      try {
+        await page.goto(`${baseUrl}/${calendar.file}`);
+        await page.locator(calendar.trigger).click();
+        const originalPreview = calendar.file.includes('hello') ? '.gift-confirmation-preview' : calendar.file.includes('payot') ? '.payot-modal-box-frame' : null;
+        const originalMarkup = originalPreview ? await page.locator(originalPreview).innerHTML() : null;
+        await page.locator(calendar.confirm).click();
+        if (originalPreview) {
+          assert.equal(await page.locator(originalPreview).innerHTML(), originalMarkup, calendar.file);
+          assert.equal(await page.locator('.is-unwrapping-original').count(), 1, calendar.file);
+          assert.equal(await page.locator('.advent-parcel-opening').count(), 0, calendar.file);
+        } else assert.equal(await page.locator('.advent-parcel-opening').count(), 1, calendar.file);
+        assert.equal(await page.locator(calendar.result).isVisible(), false, calendar.file);
+        await page.locator(calendar.confirm).evaluate(button => { button.click(); button.click(); });
+        assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), calendar.key), [1]);
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(selector => !AdventEffects.busy(document.querySelector(selector)), calendar.overlay);
+        assert.equal(await page.locator(calendar.overlay).getAttribute('aria-hidden'), 'true');
+        assert.equal(await page.locator('.advent-parcel-opening').count(), 0);
+        assert.equal(await page.locator('.is-unwrapping-original').count(), 0);
+        const openedTrigger = calendar.file.includes('hello') ? '[data-day="1"]' : calendar.file.includes('payot') ? '.payot-gift-card[data-day="1"]' : '.kinder-day[data-day="1"]';
+        await page.locator(openedTrigger).click();
+        await page.locator(calendar.result).waitFor();
+        assert.equal(await page.locator('.advent-parcel-opening').count(), 0);
+        assert.equal(await page.locator('.advent-finale').count(), 0);
+      } finally { await page.close(); }
+    }
+  });
+
+  test("PAYOT animates the received card and count after closing; Kinder adds stars or QR glow", async () => {
+    const page = await newPage([2026, 11, 5, 6, 0, 0]);
+    try {
+      await page.goto(`${baseUrl}/advent-payot.html`);
+      await page.locator('#payot-focus-action').click();
+      await page.locator('.payot-gift-modal-confirm').click();
+      await page.locator('.payot-gift-result').waitFor();
+      await page.locator('.payot-gift-modal-close').click();
+      const animated = await page.evaluate(() => ({
+        card: document.querySelector('.payot-gift-card[data-day="1"]').getAnimations().length > 0,
+        number: document.querySelector('.advent-progress-digit').getAnimations().length > 0,
+      }));
+      assert.deepEqual(animated, { card: true, number: true });
+      await page.goto(`${baseUrl}/advent-kinder.html`);
+      await page.locator('.kinder-day[data-day="1"]').click();
+      await page.locator('.kinder-modal-confirm').click();
+      await page.locator('.kinder-result').waitFor();
+      assert.equal(await page.locator('.advent-sparkles > span').count(), 8);
+      await page.locator('.kinder-modal-close').click();
+      await page.locator('.kinder-day[data-day="5"]').click();
+      await page.locator('.kinder-modal-confirm').click();
+      await page.locator('#kinder-modal-qr').waitFor();
+      assert.ok(await page.locator('.kinder-result-art').evaluate(element => element.getAnimations().length > 0));
+    } finally { await page.close(); }
+  });
+
+  test("the last new gift celebrates only after closing, and viewing it again does not repeat the finale", async () => {
+    for (const calendar of effectCalendars) {
+      const page = await newPage([2026, 11, 31, 12, 0, 0]);
+      try {
+        await page.addInitScript(({ key, total }) => localStorage.setItem(key, JSON.stringify(Array.from({ length: total - 1 }, (_, index) => index + 1))), calendar);
+        await page.goto(`${baseUrl}/${calendar.file}`);
+        const trigger = calendar.file.includes('hello') ? `[data-day="${calendar.total}"]` : calendar.trigger;
+        await page.locator(trigger).click();
+        await page.locator(calendar.confirm).click();
+        await page.locator(calendar.result).waitFor();
+        assert.equal(await page.locator('.advent-finale').count(), 0);
+        await page.locator(calendar.close).click();
+        await page.locator('.advent-finale').waitFor();
+        assert.equal(await page.locator('.advent-finale-bit').count(), 24);
+        assert.equal(await page.locator('.advent-finale').evaluate(element => getComputedStyle(element).pointerEvents), 'none');
+        await page.locator('.advent-finale').waitFor({ state: 'detached' });
+        const last = calendar.file.includes('hello') ? trigger : calendar.file.includes('payot') ? `.payot-gift-card[data-day="${calendar.total}"]` : `.kinder-day[data-day="${calendar.total}"]`;
+        await page.locator(last).click();
+        await page.locator(calendar.result).waitFor();
+        await page.locator(calendar.close).click();
+        assert.equal(await page.locator('.advent-finale').count(), 0);
+      } finally { await page.close(); }
+    }
+  });
+
+  test("the available gift shines once without moving Hello Kitty doors", async () => {
+    const page = await newPage([2026, 11, 1, 6, 0, 0]);
+    try {
+      await page.goto(`${baseUrl}/advent-hello-kitty.html`);
+      await page.locator('.advent-shine').waitFor();
+      const geometry = await page.locator('[data-day="1"]').evaluate(element => {
+        const measure = () => {
+          const box = element.getBoundingClientRect();
+          return [box.x, box.y, box.width, box.height].map(value => Number(value.toFixed(2)));
+        };
+        const active = measure();
+        element.classList.remove('advent-shine-target');
+        const withoutHighlight = measure();
+        element.classList.add('advent-shine-target');
+        return { active, withoutHighlight };
+      });
+      assert.deepEqual(geometry.active, geometry.withoutHighlight);
+      await page.locator('.advent-shine').waitFor({ state: 'detached' });
+      await page.locator('[data-day="1"]').evaluate(element => AdventEffects.shine(element));
+      assert.equal(await page.locator('.advent-shine').count(), 0);
+      assert.equal(await page.locator('.advent-shine-target').count(), 0);
+    } finally { await page.close(); }
+  });
+
+  test("coming from the letter restarts the staggered calendar entrance even after a previous visit", async () => {
+    const page = await newPage(undefined, false);
+    try {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`${baseUrl}/index.html`);
+      await page.locator('#access-code').fill('advents2027');
+      await page.locator('#access-form button').click();
+      await page.locator('#welcome-page').waitFor();
+      await page.evaluate(() => sessionStorage.setItem('advents-main-entry-animation-played-v1', 'true'));
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.locator('#begin-december').click();
+      await page.waitForURL('**/calendars.html');
+      await page.waitForFunction(() => document.querySelectorAll('.calendar-card').length === 3 && !document.body.classList.contains('is-loading'));
+      assert.equal(await page.evaluate(() => sessionStorage.getItem('advents-from-welcome')), null);
+      const entrance = await page.locator('.calendar-card').evaluateAll(cards => cards.map(card => card.getAnimations().map(animation => animation.effect.getTiming())));
+      assert.ok(entrance.every(animations => animations.some(timing => timing.duration === 520)));
+    } finally { await page.close(); }
+  });
+
+  test("reduced motion reveals gifts immediately without decorative particles", async () => {
+    const page = await newPage([2026, 11, 31, 12, 0, 0]);
+    try {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`${baseUrl}/advent-kinder.html`);
+      await page.locator('#kinder-focus-action').click();
+      await page.locator('.kinder-modal-confirm').click();
+      await page.locator('.kinder-result').waitFor();
+      assert.equal(await page.locator('.advent-parcel-opening, .advent-sparkles, .advent-shine').count(), 0);
+    } finally { await page.close(); }
+  });
+
   test("installed release opens every calendar and its images offline, preserving progress", async () => {
     const context = await browser.newContext({ viewport: { width: 393, height: 852 } });
+    await context.addInitScript(() => localStorage.setItem("advents-entrance-v1", "ready"));
     const page = await context.newPage();
     try {
       await page.goto(baseUrl);

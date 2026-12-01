@@ -1,81 +1,69 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-entrance>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#fff0d2" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Адвенты" />
-    <meta
-      name="description"
-      content="Три новогодних адвент-календаря для уютного декабря"
-    />
-    <meta property="og:title" content="Адвенты — уютный декабрь" />
-    <meta property="og:description" content="Три адвент-календаря для уютного декабря" />
+    <meta name="apple-mobile-web-app-title" content="А" />
+    <meta name="description" content="Маленький секрет для тебя" />
+    <meta property="og:title" content="А" />
+    <meta property="og:description" content="Маленький секрет для тебя" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="img/pwa/icon-512.webp" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <title>Адвенты — уютный декабрь</title>
+    <title>А</title>
+    <script src="access.js"></script>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="img/pwa/icon-192.webp" type="image/webp" />
     <link rel="apple-touch-icon" href="img/pwa/apple-touch-icon.png" />
     <link rel="stylesheet" href="fonts/fonts.css" />
-    <link rel="stylesheet" href="main-page.css" />
+    <link rel="stylesheet" href="entrance.css" />
+    <link rel="stylesheet" href="advent-effects.css" />
     <link rel="stylesheet" href="advent-snow.css" />
   </head>
-  <body class="is-loading">
+  <body>
     <div class="page-snow" aria-hidden="true"></div>
-    <a class="skip-link" href="#calendar-list">Перейти к календарям</a>
-    <div class="app-shell">
-      <div id="loading-screen" class="loading-screen" role="status" aria-live="polite" aria-label="Загружаем календари">
-        <span class="loading-spinner" aria-hidden="true"></span>
-        <p class="loading-label">Загружаем календари…</p>
+    <main id="access-page" class="entrance-page" aria-labelledby="secret-title">
+      <div class="secret-card">
+        <p class="eyebrow">Только для тебя</p>
+        <div class="envelope" aria-hidden="true">
+          <span class="envelope-letter"></span>
+          <span class="envelope-flap"></span>
+          <span class="envelope-front"></span>
+          <span class="envelope-seal">♥</span>
+        </div>
+        <p class="little-note">Пока это наш маленький секрет</p>
+        <h1 id="secret-title">Кое-что<br /><em>особенное.</em></h1>
+        <p class="secret-copy">Я кое-что для тебя приготовил.<br />Чтобы заглянуть внутрь, нужен ключик.</p>
+        <form id="access-form" novalidate>
+          <label for="access-code">Код доступа</label>
+          <input id="access-code" name="access-code" type="password" placeholder="Твой секретный код" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" enterkeyhint="go" aria-describedby="access-error" required />
+          <p id="access-error" class="access-error" role="status" aria-live="polite"></p>
+          <button type="submit">Приоткрыть секрет <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="secret-footer">Хорошие вещи начинаются с любопытства <span aria-hidden="true">✧</span></p>
       </div>
-      <main id="selection-page" class="page" aria-labelledby="page-title">
-        <header class="site-header">
-          <div class="header-main">
-            <img class="header-heart" src="img/main-page/left-heart.webp" alt="" width="192" height="108" />
-            <h1 id="page-title" class="site-title">Адвенты</h1>
-            <img class="header-heart" src="img/main-page/right-heart.webp" alt="" width="192" height="108" />
-          </div>
-          <p class="site-subtitle">Три календаря, один уютный декабрь</p>
-        </header>
-
-        <ul id="calendar-list" class="calendar-list" aria-label="Адвент-календари"></ul>
-
-        <div class="bottom-illustration" aria-hidden="true">
-          <img
-            src="img/main-page/love-is-image.webp"
-            alt=""
-            width="1023"
-            height="385"
-            loading="lazy"
-            decoding="async"
-          />
+    </main>
+    <main id="welcome-page" class="entrance-page" aria-labelledby="welcome-title">
+      <article class="welcome-letter">
+        <div class="letter-ornament" aria-hidden="true">✧ <span>♥</span> ✧</div>
+        <p class="eyebrow">Одно маленькое письмо</p>
+        <h1 id="welcome-title" tabindex="-1">Привет,<br /><em>Дашуль.</em></h1>
+        <div class="letter-copy">
+          <p>Пусть этот декабрь будет чуть волшебнее обычного.</p>
+          <p>Я приготовил для тебя три адвент-календаря. В каждом — маленькие сюрпризы, которые будут открываться каждый день в 6 утра.</p>
+          <p>Заглядывай сюда, открывай новые окошки и помни: за каждым подарком — моё желание тебя порадовать.</p>
         </div>
-      </main>
-
-      <main id="calendar-page" class="page detail-page" hidden aria-labelledby="detail-title">
-        <div class="detail-header">
-          <a class="back-link" href="#" aria-label="Вернуться к выбору календаря">‹</a>
-          <h1 id="detail-title" class="detail-title"></h1>
-        </div>
-        <p id="detail-summary" class="detail-summary"></p>
-        <p id="detail-status" class="detail-status" aria-live="polite"></p>
-        <div id="day-grid" class="day-grid" aria-label="Дни календаря"></div>
-        <p id="detail-note" class="detail-note"></p>
-      </main>
-    </div>
-
-    <div id="toast" class="toast" role="status" aria-live="polite" data-visible="false"></div>
-    <script src="app-config.js"></script>
-    <script src="calendar-state.js"></script>
-    <script src="calendar-controller.js"></script>
+        <p class="letter-signature">Люблю тебя <span aria-hidden="true">♥</span></p>
+        <button id="begin-december" type="button">Начнём наш декабрь <span aria-hidden="true">→</span></button>
+        <p class="letter-postscript">Три календаря. Много маленьких радостей. Для тебя.</p>
+      </article>
+    </main>
+    <noscript><p class="no-script">Чтобы открыть секрет, включи JavaScript в браузере.</p></noscript>
     <script src="page-resources.js"></script>
+    <script src="entrance.js"></script>
     <script src="advent-snow.js"></script>
-    <script src="main-page.js"></script>
     <script src="pwa.js"></script>
   </body>
 </html>
