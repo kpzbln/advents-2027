@@ -2,16 +2,27 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <script>history.scrollRestoration = "manual";</script>
-    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <script>
+      history.scrollRestoration = "manual";
+    </script>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
     <meta name="theme-color" content="#143c70" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Kinder Mix" />
-    <meta name="description" content="Kinder Mix — адвент-календарь на 31 день: 24 сладких подарка и 7 игр." />
+    <meta
+      name="description"
+      content="Kinder Mix — адвент-календарь на 31 день: 24 сладких подарка и 7 игр."
+    />
     <meta property="og:title" content="Kinder Mix — Адвенты" />
-    <meta property="og:description" content="31 день, 24 сладких подарка и 7 игр по QR-кодам." />
+    <meta
+      property="og:description"
+      content="31 день, 24 сладких подарка и 7 игр по QR-кодам."
+    />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="img/advent-kinder/front-closed.webp" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -32,7 +43,12 @@
     </header>
     <div class="kinder-ios-blur-fix" aria-hidden="true"></div>
     <div class="page-snow" aria-hidden="true"></div>
-    <div class="kinder-loader" role="status" aria-live="polite" aria-label="Загружаем календарь Kinder Mix">
+    <div
+      class="kinder-loader"
+      role="status"
+      aria-live="polite"
+      aria-label="Загружаем календарь Kinder Mix"
+    >
       <span class="kinder-loader-spinner" aria-hidden="true"></span>
       <span>Загружаем Kinder Mix…</span>
     </div>
@@ -59,17 +75,29 @@
         </div>
       </section>
 
-      <section id="kinder-focus-panel" class="kinder-focus-panel" aria-live="polite">
+      <section
+        id="kinder-focus-panel"
+        class="kinder-focus-panel"
+        aria-live="polite"
+      >
         <div class="kinder-focus-copy">
-          <span id="kinder-focus-kicker" class="kinder-kicker">Ближайшее открытие</span>
+          <span id="kinder-focus-kicker" class="kinder-kicker"
+            >Ближайшее открытие</span
+          >
           <h2 id="kinder-focus-title">Подарок №1</h2>
           <p id="kinder-focus-status">Он ждёт тебя в 06:00.</p>
         </div>
         <div class="kinder-focus-visual" aria-hidden="true">
           <div id="kinder-focus-number" class="kinder-focus-number">01</div>
-          <img id="kinder-focus-image" class="kinder-focus-image" alt="" decoding="async" />
         </div>
-        <button id="kinder-focus-action" class="kinder-focus-action" type="button" disabled>Открыть</button>
+        <button
+          id="kinder-focus-action"
+          class="kinder-focus-action"
+          type="button"
+          disabled
+        >
+          Открыть
+        </button>
       </section>
 
       <section class="kinder-days-section" aria-labelledby="kinder-days-title">
@@ -80,32 +108,69 @@
           </div>
           <span class="kinder-days-hint">с 1 по 31 декабря</span>
         </div>
-        <div id="kinder-day-grid" class="kinder-day-grid" aria-label="Дни Kinder Mix"></div>
+        <div
+          id="kinder-day-grid"
+          class="kinder-day-grid"
+          aria-label="Дни Kinder Mix"
+        ></div>
       </section>
 
-      <p class="kinder-note">Каждый день открывается в 06:00 по местному времени. В игровых днях спрятан QR-код Kinder.</p>
+      <p class="kinder-note">
+        Каждый день с 1 по 24 декабря открывается в 06:00 по местному времени. В
+        игровых днях спрятан QR-код Kinder.
+      </p>
     </main>
 
     <div class="kinder-modal" role="presentation" aria-hidden="true">
-      <div class="kinder-modal-content" role="dialog" aria-modal="true" aria-labelledby="kinder-modal-title" aria-describedby="kinder-modal-description">
-        <button class="kinder-modal-close" type="button" aria-label="Закрыть">×</button>
+      <div
+        class="kinder-modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="kinder-modal-title"
+        aria-describedby="kinder-modal-description"
+      >
+        <button class="kinder-modal-close" type="button" aria-label="Закрыть">
+          ×
+        </button>
         <div class="kinder-confirmation">
-          <span id="kinder-modal-kicker" class="kinder-kicker">Подарок Kinder</span>
+          <span id="kinder-modal-kicker" class="kinder-kicker"
+            >Подарок Kinder</span
+          >
           <h2 id="kinder-modal-title">Открыть день?</h2>
           <p id="kinder-modal-description">Подарок уже ждёт тебя.</p>
-          <button class="kinder-modal-confirm" type="button">Открыть подарок</button>
+          <button class="kinder-modal-confirm" type="button">
+            Открыть подарок
+          </button>
           <button class="kinder-modal-cancel" type="button">Позже</button>
         </div>
         <div class="kinder-result" hidden>
           <div class="kinder-result-art">
             <img id="kinder-modal-image" alt="" decoding="async" hidden />
-            <img id="kinder-modal-qr" alt="QR-код игры Kinder" decoding="async" hidden />
+            <img
+              id="kinder-modal-qr"
+              alt="QR-код игры Kinder"
+              decoding="async"
+              hidden
+            />
           </div>
-          <span id="kinder-modal-category" class="kinder-result-category"></span>
+          <span
+            id="kinder-modal-category"
+            class="kinder-result-category"
+          ></span>
           <h2 id="kinder-modal-result-title"></h2>
           <p id="kinder-modal-result-description"></p>
-          <a id="kinder-modal-link" class="kinder-modal-link" href="#" target="_blank" rel="noopener" hidden>Открыть игру</a>
-          <button class="kinder-modal-close-result" type="button">Закрыть</button>
+          <a
+            id="kinder-modal-link"
+            class="kinder-modal-link"
+            href="#"
+            target="_blank"
+            rel="noopener"
+            hidden
+            >Открыть игру</a
+          >
+          <button class="kinder-modal-close-result" type="button">
+            Закрыть
+          </button>
         </div>
       </div>
     </div>

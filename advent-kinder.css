@@ -215,20 +215,16 @@ body.kinder-is-loading .kinder-back-link { visibility: hidden; }
 .kinder-focus-copy h2 { margin: 5px 0 0; font-size: 24px; font-weight: 900; line-height: 1.1; letter-spacing: -.5px; }
 .kinder-focus-copy p { margin: 8px 0 0; color: var(--kinder-muted); font-size: 13px; font-weight: 700; line-height: 1.4; }
 .kinder-focus-visual { position: relative; display: grid; min-height: 96px; place-items: center; }
-.kinder-focus-image { display: block; width: 80px; height: 80px; object-fit: contain; filter: drop-shadow(0 6px 6px rgb(37 54 78 / 16%)); }
 .kinder-focus-number {
-  position: absolute;
-  right: -2px;
-  bottom: -3px;
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 64px;
+  height: 64px;
   place-items: center;
   border: 1px solid var(--kinder-line);
-  border-radius: 12px;
+  border-radius: 18px;
   background: var(--kinder-surface);
   color: var(--kinder-red-dark);
-  font-size: 16px;
+  font-size: 28px;
   font-weight: 900;
 }
 .kinder-focus-action,

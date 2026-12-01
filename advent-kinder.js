@@ -12,11 +12,9 @@ const focusKicker = document.querySelector("#kinder-focus-kicker");
 const focusTitle = document.querySelector("#kinder-focus-title");
 const focusStatus = document.querySelector("#kinder-focus-status");
 const focusNumber = document.querySelector("#kinder-focus-number");
-const focusImage = document.querySelector("#kinder-focus-image");
 const focusAction = document.querySelector("#kinder-focus-action");
 const dayGrid = document.querySelector("#kinder-day-grid");
 const pageAssetUrls = [
-  "img/advent-kinder/contents.webp",
   ...Object.values(calendarData.products).map((product) => product.image),
   ...Object.values(calendarData.days).filter((day) => day.type === "game")
     .map((day) => `img/advent-kinder/qr/${day.qr}`),
@@ -75,7 +73,6 @@ function refreshFocus() {
     focusTitle.textContent = "Все 31 сюрприз открыт";
     focusStatus.textContent = "Ты прошла весь Kinder-декабрь.";
     focusNumber.textContent = "31";
-    focusImage.src = "img/advent-kinder/contents.webp";
     focusAction.disabled = true;
     return;
   }
@@ -86,8 +83,6 @@ function refreshFocus() {
   focusStatus.textContent = available ? "Можно открыть прямо сейчас." : getDayLabel(candidate);
   focusNumber.textContent = String(candidate).padStart(2, "0");
   focusAction.disabled = !available;
-  focusImage.src = data.type === "gift" ? calendarData.products[data.product].image : `img/advent-kinder/qr/${data.qr}`;
-  focusImage.alt = "";
 }
 function dayMarkup(day) {
   const data = getDayData(day);

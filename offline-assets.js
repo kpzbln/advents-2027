@@ -111,9 +111,9 @@ self.ADVENT_ASSETS = {
   "./advent-hello-kitty.css": "90aa7cc17a5c7cb3",
   "./advent-hello-kitty.html": "086c03ec3374012b",
   "./advent-hello-kitty.js": "650345fa53ae2fa2",
-  "./advent-kinder.css": "57fea48395971ac4",
-  "./advent-kinder.html": "2cb69518f24ff880",
-  "./advent-kinder.js": "334cab289c8602d3",
+  "./advent-kinder.css": "8b39e65b127af8bb",
+  "./advent-kinder.html": "c53cc64cd5f33f62",
+  "./advent-kinder.js": "c70e55d9d3777b66",
   "./advent-payot.css": "e51fe61a529987d6",
   "./advent-payot.html": "8836353ae46a8524",
   "./advent-payot.js": "1cd6e7b5cd799ad5",
@@ -241,4 +241,4 @@ self.ADVENT_ASSETS = {
   "./fonts/nunito-cyrillic.woff2": "63b14e3ef0966785",
   "./fonts/nunito-latin.woff2": "ba344451eab25b21"
 };
-self.ADVENT_RELEASE = "ba3de6f917e9abf5";
+self.ADVENT_RELEASE = "61d44605f85d94cc";
