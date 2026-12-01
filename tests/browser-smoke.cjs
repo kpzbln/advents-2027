@@ -99,15 +99,33 @@ if (!browserPath) {
         return { background: style.backgroundColor, shadow: style.boxShadow };
       });
       await card.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0 });
-      assert.equal(await card.evaluate(element => element.classList.contains('is-pressed')), true);
-      assert.equal(await card.evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(243, 217, 173)');
+      assert.equal(await card.evaluate(element => element.classList.contains('is-pressed')), false);
       await card.dispatchEvent('pointercancel', { pointerType: 'touch', isPrimary: true });
       assert.equal(await card.evaluate(element => element.classList.contains('is-pressed')), false);
       await card.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0 });
       await card.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true, button: 0 });
       assert.equal(await card.evaluate(element => element.classList.contains('is-pressed')), false);
+      const touch = await page.context().newCDPSession(page);
+      const box = await card.boundingBox();
+      const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+      for (let step = 1; step <= 6; step++) {
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x, y: point.y + step * 12 }] });
+        assert.equal(await card.evaluate(element => element.classList.contains('is-pressed')), false);
+      }
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await touch.detach();
+      assert.equal(page.url(), `${baseUrl}/calendars.html`);
+      await page.evaluate(() => document.querySelector('#calendar-list').addEventListener('click', event => {
+        const card = event.target.closest('.calendar-card');
+        sessionStorage.setItem('test-tap-feedback', JSON.stringify({
+          active: card.classList.contains('is-pressed'),
+          background: getComputedStyle(card).backgroundColor,
+        }));
+      }));
       await card.tap();
       await page.waitForURL(`${baseUrl}/advent-payot.html`);
+      assert.deepEqual(await page.evaluate(() => JSON.parse(sessionStorage.getItem('test-tap-feedback'))), { active: true, background: 'rgb(243, 217, 173)' });
       await page.locator('#payot-focus-action').tap();
       await page.locator('.payot-gift-modal-confirm').tap();
       await page.locator('.payot-gift-result').waitFor();

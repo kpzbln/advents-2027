@@ -21,6 +21,7 @@ let fromWelcome = false;
 let refreshingCalendars = false;
 const entryAnimations = [];
 let pressedCard = null;
+let calendarNavigationPending = false;
 try {
   fromWelcome = sessionStorage.getItem("advents-from-welcome") === "true";
   sessionStorage.removeItem("advents-from-welcome");
@@ -140,30 +141,32 @@ function refreshCalendars() {
 }
 window.addEventListener("hashchange", redirectCalendarLink);
 window.addEventListener("pagehide", () => {
+  calendarNavigationPending = false;
   clearPressedCard();
   clearEntryAnimation();
 });
 window.addEventListener("pageshow", event => {
+  calendarNavigationPending = false;
   clearPressedCard();
   if (event.persisted) clearEntryAnimation();
   refreshCalendars();
 });
-calendarList.addEventListener("pointerdown", event => {
-  if (!event.isPrimary || event.button !== 0) return;
-  clearPressedCard();
-  const card = event.target.closest(".calendar-card");
-  if (!card) return;
-  pressedCard = card;
-  card.classList.add("is-pressed");
-});
-window.addEventListener("pointerup", clearPressedCard);
-window.addEventListener("pointercancel", clearPressedCard);
 calendarList.addEventListener("click", event => {
   const card = event.target.closest(".calendar-card");
   if (!card || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (calendarNavigationPending) return;
+  calendarNavigationPending = true;
   clearPressedCard();
   clearEntryAnimation();
+  // A click is a completed tap, unlike pointerdown, which may begin a swipe.
+  pressedCard = card;
+  card.classList.add("is-pressed");
   if (event.detail > 0) card.blur();
+  // Paint the confirmation once before leaving, without a timed navigation delay.
+  window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+    if (calendarNavigationPending) window.location.assign(card.href);
+  }));
 });
 window.addEventListener("storage", event => {
   if (calendarState.isProgressKey(event.key)) refreshCalendars();
