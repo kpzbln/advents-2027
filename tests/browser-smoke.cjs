@@ -56,8 +56,8 @@ if (!browserPath) {
     server?.kill();
   });
 
-  async function newPage(fixedDate = [2026, 10, 26, 12, 0, 0], authorized = true) {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  async function newPage(fixedDate = [2026, 10, 26, 12, 0, 0], authorized = true, options = {}) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, ...options });
     await page.addInitScript(({ dateParts, authorized }) => {
       if (authorized) localStorage.setItem("advents-entrance-v1", "ready");
       const NativeDate = Date;
@@ -86,6 +86,61 @@ if (!browserPath) {
     assert.equal(await kinder.getAttribute("href"), "advent-kinder.html");
     assert.match(await kinder.textContent(), /Открыто 0 из 31/);
     await page.close();
+  });
+
+  test("mobile history return clears pressed cards and entry effects while updating progress", async () => {
+    const page = await newPage([2026, 11, 1, 12, 0, 0], true, { hasTouch: true, isMobile: true });
+    try {
+      await page.goto(`${baseUrl}/calendars.html`);
+      await page.locator("body:not(.is-loading)").waitFor();
+      const card = page.locator('[data-calendar-id="payot"]');
+      const normalStyle = await card.evaluate(element => {
+        const style = getComputedStyle(element);
+        return { background: style.backgroundColor, shadow: style.boxShadow };
+      });
+      await card.tap();
+      await page.waitForURL(`${baseUrl}/advent-payot.html`);
+      await page.locator('#payot-focus-action').tap();
+      await page.locator('.payot-gift-modal-confirm').tap();
+      await page.locator('.payot-gift-result').waitFor();
+      await page.locator('.payot-gift-modal-close').tap();
+      await page.goBack();
+      await page.locator("body:not(.is-loading)").waitFor();
+      assert.match(await card.textContent(), /Открыто 1 из 24/);
+      const returned = await card.evaluate(element => {
+        const style = getComputedStyle(element);
+        return {
+          background: style.backgroundColor, shadow: style.boxShadow,
+          transform: style.transform, animations: element.getAnimations().length,
+          focused: document.activeElement === element,
+        };
+      });
+      assert.deepEqual(returned, { ...normalStyle, transform: 'none', animations: 0, focused: false });
+      assert.equal(await page.evaluate(() => document.getAnimations().some(animation => animation.effect?.pseudoElement?.includes('view-transition'))), false);
+    } finally { await page.close(); }
+  });
+
+  test("persisted pageshow keeps existing artwork and removes suspended entrance animations", async () => {
+    const page = await newPage([2026, 11, 1, 12, 0, 0]);
+    try {
+      await page.goto(`${baseUrl}/calendars.html`);
+      await page.locator("body:not(.is-loading)").waitFor();
+      const restored = await page.evaluate(() => {
+        const card = document.querySelector('[data-calendar-id="payot"]');
+        card.focus();
+        document.querySelectorAll('.calendar-card').forEach(element => element.getAnimations().forEach(animation => animation.pause()));
+        localStorage.setItem('advent-opened-payot', '[1]');
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+        return {
+          sameCard: card === document.querySelector('[data-calendar-id="payot"]'),
+          focused: document.activeElement === card,
+          progress: card.querySelector('.calendar-progress-label').textContent,
+          transform: getComputedStyle(card).transform,
+          animations: card.getAnimations().length,
+        };
+      });
+      assert.deepEqual(restored, { sameCard: true, focused: true, progress: 'Открыто 1 из 24', transform: 'none', animations: 0 });
+    } finally { await page.close(); }
   });
 
   test("old calendar links redirect to standalone pages without changing progress", async () => {

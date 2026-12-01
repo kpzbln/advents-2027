@@ -18,6 +18,8 @@ const calendars = [
 let selectionMarkup = "";
 let entryAnimationPlayed = false;
 let fromWelcome = false;
+let refreshingCalendars = false;
+const entryAnimations = [];
 try {
   fromWelcome = sessionStorage.getItem("advents-from-welcome") === "true";
   sessionStorage.removeItem("advents-from-welcome");
@@ -27,14 +29,21 @@ try {
 }
 const calendarControllers = new Map(calendars.map(calendar => [
   calendar.id,
-  AdventCalendarController.create(calendar.id, { onRefresh: () => renderSelection() }),
+  AdventCalendarController.create(calendar.id, { onRefresh: () => {
+    if (!refreshingCalendars) renderSelection();
+  } }),
 ]));
 
-function cardMarkup(calendar) {
+function cardState(calendar) {
   const controller = calendarControllers.get(calendar.id);
   const openedDays = controller.getOpenedDays();
   const status = controller.status();
   const progressLabel = `Открыто ${openedDays.size} из ${calendarState.totalDays(calendar.id)}`;
+  return { status, progressLabel };
+}
+
+function cardMarkup(calendar) {
+  const { status, progressLabel } = cardState(calendar);
   return `<li>
     <a class="calendar-card" href="${calendar.href}" data-calendar-id="${calendar.id}" aria-label="${calendar.name}. ${status.label}. ${progressLabel}">
       <span class="calendar-art ${calendar.artClass}" aria-hidden="true"></span>
@@ -53,12 +62,21 @@ function cardMarkup(calendar) {
 function renderSelection() {
   const markup = calendars.map(cardMarkup).join("");
   if (selectionMarkup === markup) return;
-  const focusedCalendar = document.activeElement?.dataset.calendarId;
-  calendarList.innerHTML = markup;
-  selectionMarkup = markup;
-  if (focusedCalendar) {
-    calendarList.querySelector(`[data-calendar-id="${focusedCalendar}"]`)?.focus({ preventScroll: true });
+  if (calendarList.querySelectorAll(".calendar-card").length !== calendars.length) {
+    calendarList.innerHTML = markup;
+  } else {
+    // Keep artwork, focus and layout intact when returning from a calendar.
+    for (const calendar of calendars) {
+      const card = calendarList.querySelector(`[data-calendar-id="${calendar.id}"]`);
+      const { status, progressLabel } = cardState(calendar);
+      const badge = card.querySelector(".calendar-status");
+      badge.dataset.state = status.state;
+      badge.querySelector("span").textContent = status.label;
+      card.querySelector(".calendar-progress-label").textContent = progressLabel;
+      card.setAttribute("aria-label", `${calendar.name}. ${status.label}. ${progressLabel}`);
+    }
   }
+  selectionMarkup = markup;
 }
 
 function redirectCalendarLink() {
@@ -80,11 +98,15 @@ function playEntryAnimation() {
     selectionPage.querySelector(".bottom-illustration"),
   ].filter(Boolean);
   targets.forEach((element, index) => {
-    element.animate([
+    entryAnimations.push(element.animate([
       { opacity: 0, transform: "translateY(18px) scale(0.98)" },
       { opacity: 1, transform: "translateY(0) scale(1)" },
-    ], { duration: fromWelcome ? 520 : 440, delay: index * (fromWelcome ? 90 : 52), easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "both" });
+    ], { duration: fromWelcome ? 520 : 440, delay: index * (fromWelcome ? 90 : 52), easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "backwards" }));
   });
+}
+
+function clearEntryAnimation() {
+  entryAnimations.splice(0).forEach(animation => animation.cancel());
 }
 
 async function revealApp() {
@@ -92,18 +114,34 @@ async function revealApp() {
     document.fonts.load('700 16px "Nunito"'), document.fonts.load('800 38px "Nunito"'),
   ]) : undefined;
   await PageResources.ready(criticalAssets, fonts);
+  playEntryAnimation();
   document.body.classList.remove("is-loading");
   document.body.classList.add("is-ready");
   loadingScreen.setAttribute("aria-hidden", "true");
   loadingScreen.hidden = true;
-  window.requestAnimationFrame(playEntryAnimation);
 }
 
 function refreshCalendars() {
-  calendarControllers.forEach(controller => controller.refresh());
+  refreshingCalendars = true;
+  try {
+    calendarControllers.forEach(controller => controller.refresh());
+  } finally {
+    refreshingCalendars = false;
+  }
+  renderSelection();
 }
 window.addEventListener("hashchange", redirectCalendarLink);
-window.addEventListener("pageshow", refreshCalendars);
+window.addEventListener("pagehide", clearEntryAnimation);
+window.addEventListener("pageshow", event => {
+  if (event.persisted) clearEntryAnimation();
+  refreshCalendars();
+});
+calendarList.addEventListener("click", event => {
+  const card = event.target.closest(".calendar-card");
+  if (!card || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  clearEntryAnimation();
+  if (event.detail > 0) card.blur();
+});
 window.addEventListener("storage", event => {
   if (calendarState.isProgressKey(event.key)) refreshCalendars();
 });

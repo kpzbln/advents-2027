@@ -175,4 +175,7 @@ button:focus-visible { outline: 3px solid var(--rose); outline-offset: 4px; }
   to { transform: translateY(-55px) rotate(2deg); }
 }
 @keyframes secret-away { to { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

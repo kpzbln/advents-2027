@@ -179,25 +179,28 @@
         background: rgb(255 255 255 / 12%);
         color: var(--brown);
         text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
         transition:
           transform 180ms ease,
           box-shadow 180ms ease,
           background-color 180ms ease;
       }
 
-      .calendar-card:hover {
-        background: rgb(255 255 255 / 24%);
-        box-shadow: 0 8px 18px rgb(73 53 31 / 12%);
+      @media (hover: hover) and (pointer: fine) {
+        .calendar-card:hover {
+          background: rgb(255 255 255 / 24%);
+          box-shadow: 0 8px 18px rgb(73 53 31 / 12%);
+        }
+
+        .calendar-card:active {
+          transform: translateY(2px) scale(0.99);
+          box-shadow: none;
+        }
       }
 
       .calendar-card:focus-visible {
         outline: 3px solid var(--focus-ring);
         outline-offset: 3px;
-      }
-
-      .calendar-card:active {
-        transform: translateY(2px) scale(0.99);
-        box-shadow: none;
       }
 
       .calendar-art {
@@ -328,6 +331,11 @@
         .bottom-illustration {
           padding-top: 0;
         }
+      }
+
+      /* Only the letter and selection page opt in, not calendar back gestures. */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
       }
 
       @media (prefers-reduced-motion: reduce) {

@@ -34,7 +34,6 @@ body[data-calendar-theme="kinder"] { --parcel-color: #315774; --parcel-ribbon: #
 .advent-finale-bit { position: absolute; top: 0; color: #efd9b7; font-size: 16px; opacity: 0; }
 .advent-finale-bit:nth-child(3n) { color: #e1a79a; }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
   ::view-transition-old(root) { animation: advent-page-out 240ms ease both; }
   ::view-transition-new(root) { animation: advent-page-in 440ms 120ms ease both; }
 }
