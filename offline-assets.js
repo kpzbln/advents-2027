@@ -235,12 +235,12 @@ self.ADVENT_ASSETS = {
   "./img/main-page/payot/background.webp": "a5fe1d2bf604604a",
   "./img/main-page/payot/image.webp": "6d5dbe39e3688b59",
   "./img/main-page/right-heart.webp": "25ddb42c8d711ee1",
-  "./img/pwa/apple-touch-icon.png": "f63dcc6fec1c9712",
-  "./img/pwa/icon-192.webp": "480a48ca668b555f",
-  "./img/pwa/icon-512.webp": "f929d761a0198aee",
+  "./img/pwa/apple-touch-icon.png": "cc80db6e08e4717c",
+  "./img/pwa/icon-192.webp": "d29b345338631bee",
+  "./img/pwa/icon-512.webp": "79fc7136c2b0ea53",
   "./fonts/OFL.txt": "ee9491ad3ea5d390",
   "./fonts/fonts.css": "81c565b87efef8b6",
   "./fonts/nunito-cyrillic.woff2": "63b14e3ef0966785",
   "./fonts/nunito-latin.woff2": "ba344451eab25b21"
 };
-self.ADVENT_RELEASE = "c90007bc9b86d3b2";
+self.ADVENT_RELEASE = "976c068d8f3bec73";
