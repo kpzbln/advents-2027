@@ -20,6 +20,17 @@ test suite. `npm run test:browser` runs real Chromium smoke tests using the
 installed Edge/Chrome executable. If `.tools\node-v22.23.5-win-x64` is missing,
 install Node.js 22 LTS and reopen the terminal.
 
+Server deployment must install the test dependencies before `npm run check`:
+
+```sh
+npm ci --include=dev --include=optional --no-audit --no-fund
+npm run check
+```
+
+The image optimizer tests require `sharp`, which is a dev dependency. These
+dependencies stay in the source checkout; only public site files are deployed.
+The server does not need to optimize the already prepared images again.
+
 ## Secret entrance
 
 The home URL opens a neutral secret screen, named **А** in the tab and PWA.

@@ -215,6 +215,41 @@ if (!browserPath) {
     await page.close();
   });
 
+  test("Hello Kitty artwork stays stationary during first entry and reload", async () => {
+    const page = await newPage();
+    try {
+      await page.addInitScript(() => {
+        window.artworkFrames = [];
+        document.addEventListener('DOMContentLoaded', () => {
+          const end = performance.now() + 1000;
+          const sample = () => {
+            if (!document.body.classList.contains('page-is-loading')) {
+              window.artworkFrames.push(['.calendar-progress', '.calendar-board', '.page-footer'].map(selector => {
+                const element = document.querySelector(selector);
+                return { y: element.getBoundingClientRect().y, transform: getComputedStyle(element).transform };
+              }));
+            }
+            if (performance.now() < end) requestAnimationFrame(sample);
+            else window.artworkSampled = true;
+          };
+          requestAnimationFrame(sample);
+        });
+      });
+      for (let visit = 0; visit < 2; visit++) {
+        if (visit) await page.reload();
+        else await page.goto(`${baseUrl}/advent-hello-kitty.html`);
+        await page.waitForFunction(() => window.artworkSampled);
+        const frames = await page.evaluate(() => window.artworkFrames);
+        assert.ok(frames.length > 10);
+        for (let index = 0; index < 3; index++) {
+          const coordinates = frames.map(frame => frame[index].y);
+          assert.ok(Math.max(...coordinates) - Math.min(...coordinates) < 0.5, `Artwork ${index} moved on visit ${visit}`);
+          assert.ok(frames.every(frame => frame[index].transform === 'none'));
+        }
+      }
+    } finally { await page.close(); }
+  });
+
   test("opened Hello Kitty doors show a numbered color gift badge", async () => {
     const page = await newPage([2026, 11, 1, 6, 0, 0]);
     await page.goto(`${baseUrl}/advent-hello-kitty.html`, { waitUntil: "domcontentloaded" });

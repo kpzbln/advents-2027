@@ -23,14 +23,14 @@ const pageSnow = document.querySelector(".page-snow");
         targets.forEach((element, index) => {
           element.animate(
             [
-              { opacity: 0, transform: "translateY(8px)" },
-              { opacity: 1, transform: "translateY(0)" },
+              { opacity: 0 },
+              { opacity: 1 },
             ],
             {
               duration: 340,
               delay: index * 32,
               easing: "cubic-bezier(0.22, 0.61, 0.36, 1)",
-              fill: "both",
+              fill: "backwards",
             },
           );
         });
@@ -54,10 +54,11 @@ const pageSnow = document.querySelector(".page-snow");
         }
 
         pageLoadingFinished = true;
+        // Establish the fade before removing the loader; artwork never changes position.
+        playPageEntryAnimation();
         pageLoader.classList.add("is-hidden");
         document.body.classList.remove("page-is-loading");
         globalThis.AdventEffects?.shine(giftDoors.find(door => door.classList.contains("calendar-door-available")));
-        window.requestAnimationFrame(playPageEntryAnimation);
         window.setTimeout(() => pageLoader.remove(), 420);
       };
 
