@@ -143,6 +143,7 @@ if (!browserPath) {
     await page.locator(".kinder-modal-close-result").click();
     await page.locator('.kinder-day[data-day="5"]').click();
     await page.locator(".kinder-modal-confirm").click();
+    await page.locator("#kinder-modal-qr").waitFor({ state: "visible" });
     assert.equal(await page.locator("#kinder-modal-qr").isHidden(), false);
     assert.match(await page.locator("#kinder-modal-link").getAttribute("href"), /214nao/);
     await page.close();
@@ -156,6 +157,120 @@ if (!browserPath) {
     assert.equal(await page.locator(".calendar-progress-text").textContent(), "Открыто 0 из 24");
     assert.equal(await page.locator("meta[property='og:title']").getAttribute("content"), "PAYOT — Адвенты");
     await page.close();
+  });
+
+  test("every Kinder sweet reveals one item in a consistent image frame", async () => {
+    const page = await newPage([2026, 11, 31, 6, 0, 0]);
+    try {
+      await page.goto(`${baseUrl}/advent-kinder.html`);
+      await page.locator("body:not(.kinder-is-loading)").waitFor();
+      const days = await page.evaluate(() => {
+        const seen = new Set();
+        return Object.entries(AdventCalendarData.kinder.days).filter(([, day]) => {
+          if (day.type !== "gift" || seen.has(day.product)) return false;
+          seen.add(day.product);
+          return true;
+        }).map(([day]) => day);
+      });
+      const frameHeights = [];
+      for (const day of days) {
+        await page.locator(`.kinder-day[data-day="${day}"]`).click();
+        await page.locator(".kinder-modal-confirm").click();
+        await page.locator(".kinder-result").waitFor({ state: "visible" });
+        assert.match(await page.locator("#kinder-modal-category").textContent(), /· 1 шт\.$/);
+        assert.ok((await page.locator("#kinder-modal-result-description").textContent()).length > 40);
+        await page.waitForFunction(() => document.querySelector("#kinder-modal-image").naturalWidth > 0);
+        frameHeights.push((await page.locator(".kinder-result-art").boundingBox()).height);
+        await page.locator(".kinder-modal-close-result").click();
+        await page.locator(".kinder-modal").waitFor({ state: "hidden" });
+      }
+      assert.equal(days.length, 6);
+      assert.equal(new Set(frameHeights).size, 1);
+    } finally { await page.close(); }
+  });
+
+  test("Kinder keeps navigation fixed and uses the same canvas and header dimensions as PAYOT", async () => {
+    const page = await newPage();
+    try {
+      await page.goto(`${baseUrl}/advent-payot.html`);
+      const payot = await page.locator(".payot-status-bar").boundingBox();
+      const payotButton = await page.locator(".calendar-home-link").boundingBox();
+      await page.goto(`${baseUrl}/advent-kinder.html`);
+      await page.locator("body:not(.kinder-is-loading)").waitFor();
+      assert.equal(await page.locator(".kinder-box-section").count(), 0);
+      const header = page.locator(".kinder-status-bar");
+      const button = header.locator("a");
+      assert.equal((await header.boundingBox()).height, payot.height);
+      assert.equal((await button.boundingBox()).height, payotButton.height);
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      assert.equal((await header.boundingBox()).y, 0);
+      const canvas = await page.evaluate(() => ({
+        root: getComputedStyle(document.documentElement).backgroundColor,
+        body: getComputedStyle(document.body).backgroundColor,
+        header: getComputedStyle(document.querySelector(".kinder-status-bar")).backgroundColor,
+        pseudoPosition: getComputedStyle(document.body, "::before").position,
+        overflow: document.documentElement.scrollWidth > innerWidth,
+      }));
+      assert.equal(canvas.root, canvas.body);
+      assert.equal(canvas.root, canvas.header);
+      assert.equal(canvas.pseudoPosition, "fixed");
+      assert.equal(canvas.overflow, false);
+      await button.click();
+      await page.waitForURL("**/index.html");
+    } finally { await page.close(); }
+  });
+
+  test("Kinder starts at the top after reload and history navigation, preserving scroll while in use", async () => {
+    const page = await newPage([2026, 11, 5, 6, 0, 0]);
+    const assertTop = async () => {
+      await page.locator("body:not(.kinder-is-loading)").waitFor();
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(await page.evaluate(() => scrollY), 0);
+    };
+    const scrollDown = async () => {
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      assert.ok(await page.evaluate(() => scrollY > 100));
+    };
+    try {
+      await page.goto(`${baseUrl}/advent-kinder.html`);
+      await assertTop();
+      await scrollDown();
+      await page.reload();
+      await assertTop();
+      await scrollDown();
+      const position = await page.evaluate(() => scrollY);
+      await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+      assert.equal(await page.evaluate(() => scrollY), position);
+      await page.goto(`${baseUrl}/index.html`);
+      await page.goBack();
+      await assertTop();
+    } finally { await page.close(); }
+  });
+
+  test("all advent pages block zoom gestures while allowing single-finger scrolling", async () => {
+    const page = await newPage();
+    try {
+      for (const file of ["index.html", "advent-payot.html", "advent-hello-kitty.html", "advent-kinder.html"]) {
+        await page.goto(`${baseUrl}/${file}`);
+        const viewport = await page.locator('meta[name="viewport"]').getAttribute("content");
+        assert.match(viewport, /maximum-scale=1/);
+        assert.match(viewport, /user-scalable=no/);
+        const gestures = await page.evaluate(() => {
+          const fire = (type, touches) => {
+            const event = new Event(type, { bubbles: true, cancelable: true });
+            if (touches) Object.defineProperty(event, "touches", { value: Array(touches).fill({}) });
+            document.dispatchEvent(event);
+            return event.defaultPrevented;
+          };
+          return {
+            action: getComputedStyle(document.documentElement).touchAction,
+            pinch: fire("gesturestart"), change: fire("gesturechange"),
+            multi: fire("touchmove", 2), single: fire("touchmove", 1),
+          };
+        });
+        assert.deepEqual(gestures, { action: "pan-x pan-y", pinch: true, change: true, multi: true, single: false }, file);
+      }
+    } finally { await page.close(); }
   });
 
   test("installed release opens every calendar and its images offline, preserving progress", async () => {

@@ -108,28 +108,28 @@ self.ADVENT_IMAGE_ASSETS = [
   "./img/pwa/icon-512.webp"
 ];
 self.ADVENT_ASSETS = {
-  "./advent-hello-kitty.css": "e5f5b5d41fae132c",
-  "./advent-hello-kitty.html": "9f3f2ddb6453b62e",
+  "./advent-hello-kitty.css": "90aa7cc17a5c7cb3",
+  "./advent-hello-kitty.html": "086c03ec3374012b",
   "./advent-hello-kitty.js": "650345fa53ae2fa2",
-  "./advent-kinder.css": "7b14ed67fd40eac4",
-  "./advent-kinder.html": "ca369db9be686b85",
-  "./advent-kinder.js": "0bf41022fd15d8ed",
-  "./advent-payot.css": "e93972513b41f990",
-  "./advent-payot.html": "9c2d2271cd364040",
+  "./advent-kinder.css": "57fea48395971ac4",
+  "./advent-kinder.html": "2cb69518f24ff880",
+  "./advent-kinder.js": "334cab289c8602d3",
+  "./advent-payot.css": "e51fe61a529987d6",
+  "./advent-payot.html": "8836353ae46a8524",
   "./advent-payot.js": "1cd6e7b5cd799ad5",
   "./advent-snow.css": "30b790bf3e66556c",
   "./advent-snow.js": "abfec92cedd6a9b5",
   "./app-config.js": "bcb8eee848c3e6af",
   "./calendar-controller.js": "4ab61cded93e803d",
-  "./calendar-data.js": "9fa5b4da2049471e",
+  "./calendar-data.js": "7c32788cba13d1db",
   "./calendar-state.js": "21cddde95836496a",
-  "./index.html": "6d686d1f5cd31719",
-  "./main-page.css": "9dfdc2e26ed93180",
+  "./index.html": "df78dc1b0b8723af",
+  "./main-page.css": "9c38337be255556c",
   "./main-page.js": "fa06ba4dffb5b134",
   "./manifest.webmanifest": "73dbe5a67f0c10be",
   "./modal-dialog.js": "a156fed943d213b5",
   "./page-resources.js": "3f71047276824157",
-  "./pwa.js": "273625041ff87114",
+  "./pwa.js": "bd34b2d47621be55",
   "./img/advent-hello-kitty/calendar-board.webp": "7c93e15c3ee845e9",
   "./img/advent-hello-kitty/calendar-door-opened.webp": "820727ec360ec7c9",
   "./img/advent-hello-kitty/calendar-progress.webp": "c065a3335b37ad30",
@@ -241,4 +241,4 @@ self.ADVENT_ASSETS = {
   "./fonts/nunito-cyrillic.woff2": "63b14e3ef0966785",
   "./fonts/nunito-latin.woff2": "ba344451eab25b21"
 };
-self.ADVENT_RELEASE = "a7ce634fcb583aba";
+self.ADVENT_RELEASE = "ba3de6f917e9abf5";

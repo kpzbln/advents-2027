@@ -73,7 +73,7 @@ function validateCalendarContent() {
   const kinder = data.kinder;
   for (const product of Object.entries(kinder?.products || {})) {
     const [id, details] = product;
-    for (const field of ["title", "category", "quantity", "image"]) requireText(details?.[field], `calendar-data.js / kinder product ${id}`, field);
+    for (const field of ["title", "category", "quantity", "description", "image"]) requireText(details?.[field], `calendar-data.js / kinder product ${id}`, field);
     if (details?.image) checkExists(details.image, `calendar-data.js / kinder product ${id}`);
   }
   const kinderDays = requireDayKeys(kinder?.days, 31, "calendar-data.js / kinder.days");

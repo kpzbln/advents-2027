@@ -426,26 +426,30 @@ globalThis.AdventCalendarData = Object.freeze({
     })(),
   ),
   kinder: Object.freeze({
+    // Product quantities describe one daily door, not the total in the calendar.
     products: Object.freeze({
       "kinder-love": {
         title: "Kinder Love Mini",
         category:
           "\u0428\u043e\u043a\u043e\u043b\u0430\u0434\u043d\u043e\u0435 \u0441\u0435\u0440\u0434\u0446\u0435",
-        quantity: "5 \u0448\u0442.",
+        quantity: "1 шт.",
+        description: "Одно маленькое шоколадное сердце — сладкое признание только для тебя.",
         image: "img/advent-kinder/products/kinder-love.webp",
       },
       "mini-eggs-green": {
         title: "Kinder Mini Eggs",
         category:
           "\u042f\u0439\u0446\u043e \u0432 \u0437\u0435\u043b\u0451\u043d\u043e\u0439 \u0444\u043e\u043b\u044c\u0433\u0435",
-        quantity: "5 \u0448\u0442.",
+        quantity: "1 шт.",
+        description: "Одно шоколадное яйцо в зелёной фольге. Маленький сюрприз для твоей сладкой паузы.",
         image: "img/advent-kinder/products/mini-eggs-green.webp",
       },
       "mini-eggs-blue": {
         title: "Kinder Mini Eggs",
         category:
           "\u042f\u0439\u0446\u043e \u0432 \u0441\u0438\u043d\u0435\u0439 \u0444\u043e\u043b\u044c\u0433\u0435",
-        quantity: "5 \u0448\u0442.",
+        quantity: "1 шт.",
+        description: "Одно шоколадное яйцо в синей фольге — немного сладкого волшебства для этого дня.",
         image: "img/advent-kinder/products/mini-eggs-blue.webp",
       },
       "kinder-bueno": {
@@ -453,20 +457,23 @@ globalThis.AdventCalendarData = Object.freeze({
         category:
           "\u0428\u043e\u043a\u043e\u043b\u0430\u0434\u043d\u044b\u0439 \u0431\u0430\u0442\u043e\u043d\u0447\u0438\u043a",
         quantity: "1 \u0448\u0442.",
+        description: "Один батончик Kinder Bueno. Устрой себе маленький перерыв и насладись им без спешки.",
         image: "img/advent-kinder/products/kinder-bueno.webp",
       },
       "kinder-country": {
         title: "Kinder Country",
         category:
           "\u0428\u043e\u043a\u043e\u043b\u0430\u0434\u043d\u044b\u0439 \u0431\u0430\u0442\u043e\u043d\u0447\u0438\u043a",
-        quantity: "3 \u0448\u0442.",
+        quantity: "1 шт.",
+        description: "Один батончик Kinder Country — маленькая сладкая радость к любимому чаю.",
         image: "img/advent-kinder/products/kinder-country.webp",
       },
       "schoko-bons": {
         title: "Schoko-Bons",
         category:
-          "\u0428\u043e\u043a\u043e\u043b\u0430\u0434\u043d\u044b\u0435 \u043a\u043e\u043d\u0444\u0435\u0442\u044b",
-        quantity: "5 \u0448\u0442.",
+          "Шоколадная конфета",
+        quantity: "1 шт.",
+        description: "Одна конфета Schoko-Bons. Разверни её и добавь этому дню немного сладости.",
         image: "img/advent-kinder/products/schoko-bons.webp",
       },
     }),

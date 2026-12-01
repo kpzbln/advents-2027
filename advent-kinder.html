@@ -2,8 +2,9 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#0f2d69" />
+    <script>history.scrollRestoration = "manual";</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#143c70" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -24,7 +25,12 @@
   </head>
 
   <body class="kinder-is-loading">
-    <div class="kinder-status-bar" aria-hidden="true"></div>
+    <header class="kinder-status-bar">
+      <nav class="kinder-home-link-wrap" aria-label="Навигация календаря">
+        <a class="kinder-back-link" href="index.html">← Все календари</a>
+      </nav>
+    </header>
+    <div class="kinder-ios-blur-fix" aria-hidden="true"></div>
     <div class="page-snow" aria-hidden="true"></div>
     <div class="kinder-loader" role="status" aria-live="polite" aria-label="Загружаем календарь Kinder Mix">
       <span class="kinder-loader-spinner" aria-hidden="true"></span>
@@ -32,13 +38,13 @@
     </div>
 
     <main class="kinder-page">
-      <a class="kinder-back-link" href="index.html">← Все календари</a>
+      <div class="kinder-top-spacer" aria-hidden="true"></div>
 
       <header class="kinder-header">
-        <div class="kinder-logo" aria-label="Kinder Mix">
-          <span class="kinder-logo-word">Kinder</span>
+        <h1 class="kinder-logo" aria-label="Kinder Mix">
+          <span class="kinder-logo-word">K<span>inder</span></span>
           <span class="kinder-logo-subtitle">MIX</span>
-        </div>
+        </h1>
         <div class="kinder-progress" aria-live="polite">Открыто 0 из 31</div>
       </header>
 
@@ -64,25 +70,6 @@
           <img id="kinder-focus-image" class="kinder-focus-image" alt="" decoding="async" />
         </div>
         <button id="kinder-focus-action" class="kinder-focus-action" type="button" disabled>Открыть</button>
-      </section>
-
-      <section class="kinder-box-section" aria-labelledby="kinder-box-title">
-        <div class="kinder-section-heading">
-          <div>
-            <span class="kinder-kicker">Твой праздничный набор</span>
-            <h1 id="kinder-box-title">31 день Kinder</h1>
-          </div>
-          <span class="kinder-count-badge">24 + 7</span>
-        </div>
-        <div class="kinder-side-tabs" role="tablist" aria-label="Сторона упаковки">
-          <button class="kinder-side-tab is-active" type="button" role="tab" aria-selected="true" data-side="front">Лицевая</button>
-          <button class="kinder-side-tab" type="button" role="tab" aria-selected="false" data-side="back">Задняя</button>
-          <button class="kinder-side-tab" type="button" role="tab" aria-selected="false" data-side="contents">Внутри</button>
-        </div>
-        <figure class="kinder-box-figure">
-          <img id="kinder-side-image" src="img/advent-kinder/front-closed.webp" alt="Лицевая сторона календаря Kinder" decoding="async" />
-          <figcaption id="kinder-side-caption">Так выглядит календарь Kinder до открытия дверок.</figcaption>
-        </figure>
       </section>
 
       <section class="kinder-days-section" aria-labelledby="kinder-days-title">

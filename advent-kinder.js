@@ -15,12 +15,7 @@ const focusNumber = document.querySelector("#kinder-focus-number");
 const focusImage = document.querySelector("#kinder-focus-image");
 const focusAction = document.querySelector("#kinder-focus-action");
 const dayGrid = document.querySelector("#kinder-day-grid");
-const sideImage = document.querySelector("#kinder-side-image");
-const sideCaption = document.querySelector("#kinder-side-caption");
-const sideTabs = [...document.querySelectorAll(".kinder-side-tab")];
 const pageAssetUrls = [
-  "img/advent-kinder/front-closed.webp",
-  "img/advent-kinder/back-closed.webp",
   "img/advent-kinder/contents.webp",
   ...Object.values(calendarData.products).map((product) => product.image),
   ...Object.values(calendarData.days).filter((day) => day.type === "game")
@@ -114,23 +109,6 @@ function renderDays() {
   });
 }
 
-function renderSide(side) {
-  const sides = {
-    front: ["img/advent-kinder/front-closed.webp", "Лицевая сторона календаря Kinder."],
-    back: ["img/advent-kinder/back-closed.webp", "Задняя сторона календаря Kinder с праздничной инструкцией."],
-    contents: ["img/advent-kinder/contents.webp", "Внутри — 24 сладких подарка и 7 игр с QR-кодами."],
-  };
-  const [image, caption] = sides[side] || sides.front;
-  sideImage.src = image;
-  sideImage.alt = caption;
-  sideCaption.textContent = caption;
-  sideTabs.forEach((tab) => {
-    const selected = tab.dataset.side === side;
-    tab.classList.toggle("is-active", selected);
-    tab.setAttribute("aria-selected", String(selected));
-  });
-}
-
 function showConfirmation(day, data, trigger) {
   activeDay = day;
   activeData = data;
@@ -154,7 +132,7 @@ function showResult(day, data) {
   modalResultTitle.textContent = data.type === "game" ? data.title : product.title;
   modalResultDescription.textContent = data.type === "game"
     ? data.description
-    : `Подарок за ${dateLabel(day)} — ${product.quantity}.`;
+    : `Подарок за ${dateLabel(day)}. ${product.description}`;
   modalImage.hidden = data.type !== "gift";
   modalQr.hidden = data.type !== "game";
   modalLink.hidden = data.type !== "game";
@@ -197,7 +175,6 @@ function refreshCalendar(fromController = false) {
   renderDays();
 }
 
-sideTabs.forEach((tab) => tab.addEventListener("click", () => renderSide(tab.dataset.side)));
 modalConfirm.addEventListener("click", revealDay);
 modalCancel.addEventListener("click", () => dialog.close());
 modalClose.addEventListener("click", () => dialog.close());
@@ -209,12 +186,15 @@ focusAction.addEventListener("click", () => {
 window.addEventListener("storage", (event) => {
   if (calendarState.isProgressKey(event.key)) refreshCalendar();
 });
-window.addEventListener("pageshow", () => refreshCalendar());
+window.addEventListener("pageshow", () => {
+  refreshCalendar();
+  // Run after history navigation, including a page restored from the back/forward cache.
+  requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+});
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refreshCalendar();
 });
 
-renderSide("front");
 refreshProgress();
 renderDays();
 calendarController.start();
