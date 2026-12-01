@@ -103,7 +103,9 @@ self.ADVENT_IMAGE_ASSETS = [
   "./img/main-page/right-heart.webp",
   "./img/pwa/apple-touch-icon.png",
   "./img/pwa/icon-192.webp",
-  "./img/pwa/icon-512.webp"
+  "./img/pwa/icon-512.webp",
+  "./img/pwa/old-icon-192.webp",
+  "./img/pwa/old-icon-512.webp"
 ];
 self.ADVENT_ASSETS = {
   "./advent-hello-kitty.css": "90aa7cc17a5c7cb3",
@@ -230,11 +232,13 @@ self.ADVENT_ASSETS = {
   "./img/main-page/payot/image.webp": "6d5dbe39e3688b59",
   "./img/main-page/right-heart.webp": "25ddb42c8d711ee1",
   "./img/pwa/apple-touch-icon.png": "88aa3d155ebb7909",
-  "./img/pwa/icon-192.webp": "33343730761f2ff0",
-  "./img/pwa/icon-512.webp": "8ae0aae03055fc21",
+  "./img/pwa/icon-192.webp": "27be49b9cfcb3b22",
+  "./img/pwa/icon-512.webp": "4e1f8a528ea38906",
+  "./img/pwa/old-icon-192.webp": "33343730761f2ff0",
+  "./img/pwa/old-icon-512.webp": "8ae0aae03055fc21",
   "./fonts/OFL.txt": "ee9491ad3ea5d390",
   "./fonts/fonts.css": "81c565b87efef8b6",
   "./fonts/nunito-cyrillic.woff2": "63b14e3ef0966785",
   "./fonts/nunito-latin.woff2": "ba344451eab25b21"
 };
-self.ADVENT_RELEASE = "3cbd4200bab2e48d";
+self.ADVENT_RELEASE = "d98cf7f02a809001";
