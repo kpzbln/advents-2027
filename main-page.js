@@ -100,9 +100,9 @@ function playEntryAnimation() {
   ].filter(Boolean);
   targets.forEach((element, index) => {
     entryAnimations.push(element.animate([
-      { opacity: 0 },
-      { opacity: 1 },
-    ], { duration: fromWelcome ? 520 : 440, delay: index * (fromWelcome ? 90 : 52), easing: "ease-out", fill: "backwards" }));
+      { opacity: 0, transform: "translateY(18px) scale(0.98)" },
+      { opacity: 1, transform: "translateY(0) scale(1)" },
+    ], { duration: fromWelcome ? 520 : 440, delay: index * (fromWelcome ? 90 : 52), easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "both" }));
   });
 }
 

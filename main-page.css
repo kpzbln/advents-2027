@@ -351,11 +351,6 @@
         }
       }
 
-      /* Only the letter and selection page opt in, not calendar back gestures. */
-      @media (prefers-reduced-motion: no-preference) {
-        @view-transition { navigation: auto; }
-      }
-
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,

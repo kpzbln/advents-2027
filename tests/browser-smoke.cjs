@@ -151,7 +151,7 @@ if (!browserPath) {
     } finally { await page.close(); }
   });
 
-  test("calendar entrance fades without moving artwork, including after a slow Cyrillic font", async () => {
+  test("calendar entrance keeps its slide and stays visible after appearing, including after a slow Cyrillic font", async () => {
     const page = await newPage(undefined, true, { hasTouch: true, isMobile: true, serviceWorkers: 'block' });
     try {
       await page.route('**/fonts/nunito-cyrillic.woff2', async route => {
@@ -170,7 +170,7 @@ if (!browserPath) {
                 elements: [...document.querySelectorAll('.site-header, .calendar-card, .bottom-illustration')].map(element => {
                   const rect = element.getBoundingClientRect();
                   const style = getComputedStyle(element);
-                  return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, opacity: Number(style.opacity), transform: style.transform };
+                  return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, opacity: Number(style.opacity), transform: style.transform, visibility: style.visibility };
                 }),
               });
             }
@@ -189,10 +189,15 @@ if (!browserPath) {
         const samples = frames.map(frame => frame.elements[index]);
         assert.ok(samples.some(sample => sample.opacity > 0 && sample.opacity < 1), `Element ${index} must still fade in`);
         assert.equal(samples.at(-1).opacity, 1);
-        assert.ok(samples.every(sample => sample.transform === 'none'));
+        assert.ok(samples.some(sample => sample.y > samples.at(-1).y + 1), `Element ${index} must keep its original slide`);
+        for (let frame = 1; frame < samples.length; frame++) {
+          assert.ok(samples[frame].opacity >= samples[frame - 1].opacity - 0.01, `Element ${index} became transparent again`);
+          assert.equal(samples[frame].visibility, 'visible');
+        }
+        const settled = samples.slice(-10);
         for (const axis of ['x', 'y', 'width', 'height']) {
-          const values = samples.map(sample => sample[axis]);
-          assert.ok(Math.max(...values) - Math.min(...values) < 0.5, `Element ${index} changed ${axis} during or after the fade`);
+          const values = settled.map(sample => sample[axis]);
+          assert.ok(Math.max(...values) - Math.min(...values) < 0.5, `Element ${index} changed ${axis} after the entrance finished`);
         }
       }
     } finally { await page.close(); }
@@ -686,6 +691,12 @@ if (!browserPath) {
       await page.locator('#access-form button').click();
       await page.locator('#welcome-page').waitFor();
       await page.evaluate(() => sessionStorage.setItem('advents-main-entry-animation-played-v1', 'true'));
+      await page.addInitScript(() => {
+        window.rootTransitions = [];
+        window.addEventListener('pagereveal', event => {
+          window.rootTransitions.push(Boolean(event.viewTransition));
+        });
+      });
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.locator('#begin-december').click();
       await page.waitForURL('**/calendars.html');
@@ -693,6 +704,10 @@ if (!browserPath) {
       assert.equal(await page.evaluate(() => sessionStorage.getItem('advents-from-welcome')), null);
       const entrance = await page.locator('.calendar-card').evaluateAll(cards => cards.map(card => card.getAnimations().map(animation => animation.effect.getTiming())));
       assert.ok(entrance.every(animations => animations.some(timing => timing.duration === 520)));
+      assert.equal(await page.evaluate(() => window.rootTransitions.some(Boolean)), false, 'A root snapshot must not hide the live entrance');
+      await page.waitForFunction(() => [...document.querySelectorAll('.calendar-card')].every(card => card.getAnimations().every(animation => animation.playState === 'finished')));
+      const visible = await page.locator('.calendar-card').evaluateAll(cards => cards.every(card => getComputedStyle(card).opacity === '1' && getComputedStyle(card).visibility === 'visible'));
+      assert.equal(visible, true);
     } finally { await page.close(); }
   });
 
