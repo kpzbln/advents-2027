@@ -1,0 +1,9 @@
+# Kinder advent-calendar header
+
+Generated with the built-in imagegen tool using the [real calendar packaging](../img/advent-kinder/front-closed.webp) as the product reference. The final edit replaced the pedestal's abruptly cropped edges with fully visible rounded ends, keeping all foliage inside its width.
+
+The [production image](../img/advent-kinder/winter-calendar-hero.webp) preserves transparent alpha and is resized from 1448 × 1086 to 1080 × 810, WebP quality 92. The pedestal's rounded tips reach the image boundaries, matching the page's 360px cards without large transparent side margins. The Kinder logo is part of the illustrated package; the page keeps an accessible hidden heading instead of a visible HTML wordmark. Only the progress counter is overlaid on the blank pedestal.
+
+## Final edit prompt
+
+Use case: precise-object-edit. Edit the provided transparent Kinder advent calendar header. Preserve the actual tall Kinder package, authentic heart-shaped Kinder logo, red bow, ornaments, foliage, lighting, colors and composition. Change ONLY the pedestal's harsh cut-off side edges into naturally rounded, fully visible finished end caps. Gold top and bottom trims should curve around the ends gracefully instead of being abruptly clipped at the canvas boundaries. Keep the pedestal extremely wide: its outermost rounded tips should reach the left and right canvas boundaries with at most 1% transparent side margin. Keep all foliage at least 4% inside the pedestal's width. Keep the dark navy blank front band in roughly the bottom 13% of the image for HTML progress text. A low wide stage with softly rounded corners, no large side padding, no cropped ends, no blurred fade. Maintain 4:3 aspect ratio and genuine transparent alpha around the package and rounded corners. Do not add text, objects, background rectangles or watermark.

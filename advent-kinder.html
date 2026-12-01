@@ -9,7 +9,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#143c70" />
+    <meta name="theme-color" content="#182c49" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -57,10 +57,16 @@
       <div class="kinder-top-spacer" aria-hidden="true"></div>
 
       <header class="kinder-header">
-        <h1 class="kinder-logo" aria-label="Kinder Mix">
-          <span class="kinder-logo-word">K<span>inder</span></span>
-          <span class="kinder-logo-subtitle">MIX</span>
-        </h1>
+        <img
+          class="kinder-hero-art"
+          src="img/advent-kinder/winter-calendar-hero.webp"
+          width="1080"
+          height="810"
+          alt=""
+          decoding="async"
+          fetchpriority="high"
+        />
+        <h1 class="visually-hidden">Kinder Mix</h1>
         <div class="kinder-progress" aria-live="polite">Открыто 0 из 31</div>
       </header>
 
@@ -84,7 +90,7 @@
           <span id="kinder-focus-kicker" class="kinder-kicker"
             >Ближайшее открытие</span
           >
-          <h2 id="kinder-focus-title">Подарок №1</h2>
+          <h2 id="kinder-focus-title">Подарок за 1 декабря</h2>
           <p id="kinder-focus-status">Он ждёт тебя в 06:00.</p>
         </div>
         <div class="kinder-focus-visual" aria-hidden="true">
@@ -94,6 +100,7 @@
           id="kinder-focus-action"
           class="kinder-focus-action"
           type="button"
+          aria-haspopup="dialog"
           disabled
         >
           Открыть
@@ -103,21 +110,20 @@
       <section class="kinder-days-section" aria-labelledby="kinder-days-title">
         <div class="kinder-section-heading">
           <div>
-            <span class="kinder-kicker">Открывай по одному</span>
-            <h2 id="kinder-days-title">Дни календаря</h2>
+            <span class="kinder-kicker">Твой декабрь</span>
+            <h2 id="kinder-days-title">Подарки и игры</h2>
           </div>
-          <span class="kinder-days-hint">с 1 по 31 декабря</span>
         </div>
         <div
           id="kinder-day-grid"
           class="kinder-day-grid"
-          aria-label="Дни Kinder Mix"
+          aria-label="Доступные и открытые дни Kinder Mix"
         ></div>
       </section>
 
       <p class="kinder-note">
-        Каждый день с 1 по 24 декабря открывается в 06:00 по местному времени. В
-        игровых днях спрятан QR-код Kinder.
+        Каждый день с 1 по 31 декабря.<br />Открывается в 06:00 по местному
+        времени.
       </p>
     </main>
 

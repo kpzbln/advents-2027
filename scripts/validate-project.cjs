@@ -115,6 +115,7 @@ vm.runInContext(offline, offlineContext);
 const cachedAssets = Array.from(offlineContext.self.ADVENT_IMAGE_ASSETS);
 for (const asset of cachedAssets) checkExists(asset, "offline-assets.js");
 const imageFiles = walk(path.join(root, "img"))
+  .filter((file) => /\.(avif|bmp|gif|ico|jpe?g|png|svg|tiff?|webp)$/i.test(file))
   .map((file) => `./${path.relative(root, file).replaceAll(path.sep, "/")}`)
   .sort();
 for (const file of imageFiles) {

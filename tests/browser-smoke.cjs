@@ -127,10 +127,31 @@ if (!browserPath) {
     await page.locator(".kinder-progress").waitFor();
     assert.equal(await page.title(), "Kinder Mix — Адвенты");
     assert.equal(await page.locator(".kinder-progress").textContent(), "Открыто 0 из 31");
-    assert.equal(await page.locator(".kinder-day").count(), 31);
-    assert.equal(await page.locator(".kinder-day:disabled").count(), 31);
+    assert.equal(await page.locator(".kinder-day").count(), 0);
+    assert.equal(await page.locator(".kinder-empty-state").count(), 1);
     assert.equal(await page.locator("#kinder-next-unlock").textContent(), "1 декабря в 06:00");
     await page.close();
+  });
+
+  test("Kinder lists available days newest first and only reveals images after opening", async () => {
+    const page = await newPage([2026, 11, 5, 6, 0, 0]);
+    try {
+      await page.goto(`${baseUrl}/advent-kinder.html`);
+      await page.locator("body:not(.kinder-is-loading)").waitFor();
+      assert.deepEqual(await page.locator(".kinder-day").evaluateAll((cards) => cards.map((card) => Number(card.dataset.day))), [5, 4, 3, 2, 1]);
+      assert.equal(await page.locator(".kinder-focus-panel img, .kinder-day img").count(), 0);
+      assert.equal(await page.locator("#kinder-focus-title").textContent(), "Подарок за 1 декабря");
+      await page.locator('.kinder-day[data-day="1"]').click();
+      await page.locator(".kinder-modal-confirm").click();
+      await page.locator(".kinder-modal-close-result").click();
+      await page.locator(".kinder-modal").waitFor({ state: "hidden" });
+      assert.equal(await page.locator('.kinder-day[data-day="1"] img').count(), 1);
+      assert.equal(await page.locator('.kinder-day[data-opened="false"] img').count(), 0);
+      assert.equal(await page.locator("#kinder-focus-title").textContent(), "Подарок за 2 декабря");
+      await page.reload();
+      assert.equal(await page.locator('.kinder-day[data-day="1"]').getAttribute("data-opened"), "true");
+      assert.equal(await page.locator(".kinder-progress").textContent(), "Открыто 1 из 31");
+    } finally { await page.close(); }
   });
 
   test("Kinder Mix opens a sweet gift and a QR game", async () => {

@@ -17,7 +17,8 @@ async function collect(directory) {
 }
 
 async function main() {
-  const images = (await collect(path.join(root, "img"))).sort();
+  const images = (await collect(path.join(root, "img")))
+    .filter((file) => /\.(avif|bmp|gif|ico|jpe?g|png|svg|tiff?|webp)$/i.test(file)).sort();
   const fonts = (await collect(path.join(root, "fonts"))).sort();
   const shell = (await fs.readdir(root)).filter((file) => /\.(html|css|js|webmanifest)$/.test(file) && !["service-worker.js", "offline-assets.js"].includes(file))
     .map((file) => `./${file}`).sort();

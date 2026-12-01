@@ -15,6 +15,7 @@ const focusNumber = document.querySelector("#kinder-focus-number");
 const focusAction = document.querySelector("#kinder-focus-action");
 const dayGrid = document.querySelector("#kinder-day-grid");
 const pageAssetUrls = [
+  "img/advent-kinder/winter-calendar-hero.webp",
   ...Object.values(calendarData.products).map((product) => product.image),
   ...Object.values(calendarData.days).filter((day) => day.type === "game")
     .map((day) => `img/advent-kinder/qr/${day.qr}`),
@@ -74,31 +75,47 @@ function refreshFocus() {
     focusStatus.textContent = "Ты прошла весь Kinder-декабрь.";
     focusNumber.textContent = "31";
     focusAction.disabled = true;
+    focusAction.textContent = "Все окошки открыты";
     return;
   }
   const data = getDayData(candidate);
   const available = calendarController.isDayAvailable(candidate);
   focusKicker.textContent = available ? "Доступно сейчас" : "Ближайшее открытие";
-  focusTitle.textContent = `${data.type === "game" ? "Игра" : "Подарок"} №${candidate}`;
+  focusTitle.textContent = `${data.type === "game" ? "Игра" : "Подарок"} за ${dateLabel(candidate)}`;
   focusStatus.textContent = available ? "Можно открыть прямо сейчас." : getDayLabel(candidate);
   focusNumber.textContent = String(candidate).padStart(2, "0");
   focusAction.disabled = !available;
+  focusAction.textContent = available
+    ? data.type === "game" ? "Открыть игру" : "Открыть подарок"
+    : `Откроется ${dateLabel(candidate)}`;
 }
 function dayMarkup(day) {
   const data = getDayData(day);
   const opened = openedDays.has(day);
   const available = calendarController.isDayAvailable(day);
   const kind = data.type;
-  const stateLabel = opened
-    ? "открыт"
-    : available
-      ? kind === "game" ? "игра доступна" : "подарок доступен"
-      : `откроется ${getDayLabel(day).toLowerCase()}`;
-  return `<button class="kinder-day" type="button" data-day="${day}" data-kind="${kind}" data-opened="${opened}" ${available ? "" : "disabled"} aria-label="День ${day}, ${stateLabel}">${day}</button>`;
+  const product = kind === "gift" ? calendarData.products[data.product] : null;
+  const stateLabel = opened ? "Открыто" : "Можно открыть";
+  const title = opened ? product?.title || data.title : "Сюрприз внутри";
+  const art = opened && product
+    ? `<img src="${product.image}" alt="" loading="lazy" decoding="async" />`
+    : opened
+      ? '<span class="kinder-game-star">✦</span>'
+      : `<span class="kinder-closed-door">${String(day).padStart(2, "0")}</span>`;
+  return `<button class="kinder-day" type="button" data-day="${day}" data-kind="${kind}" data-opened="${opened}" ${available ? "" : "disabled"} aria-haspopup="dialog" aria-label="${dateLabel(day)}, ${stateLabel.toLowerCase()}">
+    <span class="kinder-day-date">${dateLabel(day)}</span>
+    <span class="kinder-day-art" aria-hidden="true">${art}</span>
+    <span class="kinder-day-title">${title}</span>
+    <span class="kinder-day-state">${stateLabel}</span>
+  </button>`;
 }
 
 function renderDays() {
-  dayGrid.innerHTML = Array.from({ length: TOTAL_DAYS }, (_, index) => dayMarkup(index + 1)).join("");
+  const visibleDays = Array.from({ length: TOTAL_DAYS }, (_, index) => index + 1)
+    .filter((day) => calendarController.isDayAvailable(day)).reverse();
+  dayGrid.innerHTML = visibleDays.length
+    ? visibleDays.map(dayMarkup).join("")
+    : '<p class="kinder-empty-state">Здесь будут собираться твои сладкие подарки и игры.<span>Первое окошко откроется 1 декабря в 06:00.</span></p>';
   dayGrid.querySelectorAll(".kinder-day").forEach((button) => {
     button.addEventListener("click", () => openDay(Number(button.dataset.day), button));
   });
