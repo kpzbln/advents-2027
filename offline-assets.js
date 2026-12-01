@@ -128,8 +128,8 @@ self.ADVENT_ASSETS = {
   "./entrance.css": "a318f9f3aa24f827",
   "./entrance.js": "fb97c5f9b803cede",
   "./index.html": "31a5a6bb8e607dc3",
-  "./main-page.css": "05832eacca1f8faf",
-  "./main-page.js": "5e3d1ffecee90643",
+  "./main-page.css": "94b59d8364b5a013",
+  "./main-page.js": "6b6833e76528f4c7",
   "./manifest.webmanifest": "f5a621e9b831d278",
   "./modal-dialog.js": "a156fed943d213b5",
   "./page-resources.js": "3f71047276824157",
@@ -243,4 +243,4 @@ self.ADVENT_ASSETS = {
   "./fonts/nunito-cyrillic.woff2": "63b14e3ef0966785",
   "./fonts/nunito-latin.woff2": "ba344451eab25b21"
 };
-self.ADVENT_RELEASE = "26568ff28d04f537";
+self.ADVENT_RELEASE = "1ce661c4e676d2fb";

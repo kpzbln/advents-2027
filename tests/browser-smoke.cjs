@@ -100,7 +100,7 @@ if (!browserPath) {
       });
       await card.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0 });
       assert.equal(await card.evaluate(element => element.classList.contains('is-pressed')), true);
-      assert.notEqual(await card.evaluate(element => getComputedStyle(element).backgroundColor), normalStyle.background);
+      assert.equal(await card.evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(243, 217, 173)');
       await card.dispatchEvent('pointercancel', { pointerType: 'touch', isPrimary: true });
       assert.equal(await card.evaluate(element => element.classList.contains('is-pressed')), false);
       await card.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0 });
@@ -148,6 +148,53 @@ if (!browserPath) {
         };
       });
       assert.deepEqual(restored, { sameCard: true, focused: true, progress: 'Открыто 1 из 24', transform: 'none', animations: 0 });
+    } finally { await page.close(); }
+  });
+
+  test("calendar entrance fades without moving artwork, including after a slow Cyrillic font", async () => {
+    const page = await newPage(undefined, true, { hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+    try {
+      await page.route('**/fonts/nunito-cyrillic.woff2', async route => {
+        await new Promise(resolve => setTimeout(resolve, 900));
+        await route.continue();
+      });
+      await page.addInitScript(() => {
+        window.entranceFrames = [];
+        document.addEventListener('DOMContentLoaded', () => {
+          let start;
+          const sample = now => {
+            if (!document.body.classList.contains('is-loading')) {
+              start ??= now;
+              window.entranceFrames.push({
+                fontReady: document.fonts.check('800 38px "Nunito"', 'Адвенты'),
+                elements: [...document.querySelectorAll('.site-header, .calendar-card, .bottom-illustration')].map(element => {
+                  const rect = element.getBoundingClientRect();
+                  const style = getComputedStyle(element);
+                  return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, opacity: Number(style.opacity), transform: style.transform };
+                }),
+              });
+            }
+            if (start === undefined || now - start < 1300) requestAnimationFrame(sample);
+            else window.entranceSampled = true;
+          };
+          requestAnimationFrame(sample);
+        });
+      });
+      await page.goto(`${baseUrl}/calendars.html`);
+      await page.waitForFunction(() => window.entranceSampled);
+      const frames = await page.evaluate(() => window.entranceFrames);
+      assert.ok(frames.length > 10);
+      assert.ok(frames.every(frame => frame.fontReady), 'Cyrillic must be ready before revealing the page');
+      for (let index = 0; index < frames[0].elements.length; index++) {
+        const samples = frames.map(frame => frame.elements[index]);
+        assert.ok(samples.some(sample => sample.opacity > 0 && sample.opacity < 1), `Element ${index} must still fade in`);
+        assert.equal(samples.at(-1).opacity, 1);
+        assert.ok(samples.every(sample => sample.transform === 'none'));
+        for (const axis of ['x', 'y', 'width', 'height']) {
+          const values = samples.map(sample => sample[axis]);
+          assert.ok(Math.max(...values) - Math.min(...values) < 0.5, `Element ${index} changed ${axis} during or after the fade`);
+        }
+      }
     } finally { await page.close(); }
   });
 

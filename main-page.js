@@ -100,9 +100,9 @@ function playEntryAnimation() {
   ].filter(Boolean);
   targets.forEach((element, index) => {
     entryAnimations.push(element.animate([
-      { opacity: 0, transform: "translateY(18px) scale(0.98)" },
-      { opacity: 1, transform: "translateY(0) scale(1)" },
-    ], { duration: fromWelcome ? 520 : 440, delay: index * (fromWelcome ? 90 : 52), easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "backwards" }));
+      { opacity: 0 },
+      { opacity: 1 },
+    ], { duration: fromWelcome ? 520 : 440, delay: index * (fromWelcome ? 90 : 52), easing: "ease-out", fill: "backwards" }));
   });
 }
 
@@ -117,7 +117,9 @@ function clearPressedCard() {
 
 async function revealApp() {
   const fonts = document.fonts ? Promise.allSettled([
-    document.fonts.load('700 16px "Nunito"'), document.fonts.load('800 38px "Nunito"'),
+    // The default font-loading sample only requests Latin, leaving Cyrillic free to swap later.
+    document.fonts.load('700 16px "Nunito"', "Открыто из Hello Kitty PAYOT Kinder 0123456789"),
+    document.fonts.load('800 38px "Nunito"', "Адвенты Hello Kitty PAYOT Kinder"),
   ]) : undefined;
   await PageResources.ready(criticalAssets, fonts);
   playEntryAnimation();
@@ -147,11 +149,10 @@ window.addEventListener("pageshow", event => {
   refreshCalendars();
 });
 calendarList.addEventListener("pointerdown", event => {
-  if (!event.isPrimary || event.button !== 0 || event.pointerType === "mouse") return;
+  if (!event.isPrimary || event.button !== 0) return;
   clearPressedCard();
   const card = event.target.closest(".calendar-card");
   if (!card) return;
-  clearEntryAnimation();
   pressedCard = card;
   card.classList.add("is-pressed");
 });
