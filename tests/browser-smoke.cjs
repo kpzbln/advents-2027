@@ -98,6 +98,14 @@ if (!browserPath) {
         const style = getComputedStyle(element);
         return { background: style.backgroundColor, shadow: style.boxShadow };
       });
+      await card.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0 });
+      assert.equal(await card.evaluate(element => element.classList.contains('is-pressed')), true);
+      assert.notEqual(await card.evaluate(element => getComputedStyle(element).backgroundColor), normalStyle.background);
+      await card.dispatchEvent('pointercancel', { pointerType: 'touch', isPrimary: true });
+      assert.equal(await card.evaluate(element => element.classList.contains('is-pressed')), false);
+      await card.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0 });
+      await card.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true, button: 0 });
+      assert.equal(await card.evaluate(element => element.classList.contains('is-pressed')), false);
       await card.tap();
       await page.waitForURL(`${baseUrl}/advent-payot.html`);
       await page.locator('#payot-focus-action').tap();

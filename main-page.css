@@ -1,4 +1,5 @@
 :root {
+        color-scheme: light;
         --cream: #fff0d2;
         --green: #405c26;
         --brown: #805333;
@@ -13,6 +14,8 @@
         --focus-ring: #1f6f3b;
         --page-width: 393px;
         --page-height: 852px;
+        --main-safe-top: env(safe-area-inset-top, 0px);
+        --main-available-height: calc(100dvh - var(--main-safe-top));
       }
 
       * {
@@ -30,6 +33,7 @@
         min-width: 0;
         min-height: 100dvh;
         margin: 0;
+        padding-top: var(--main-safe-top);
         overflow: hidden;
         overscroll-behavior: none;
         display: flex;
@@ -38,6 +42,18 @@
         background: var(--cream);
         color: var(--brown);
         font-family: "Nunito", system-ui, sans-serif;
+      }
+
+      /* Own the top edge just like the calendars; do not rely on Safari's tint. */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 10;
+        height: calc(var(--main-safe-top) + 5px);
+        background: var(--cream);
+        pointer-events: none;
+        transform: translateZ(0);
       }
 
       button,
@@ -69,7 +85,7 @@
       .app-shell {
         position: relative;
         width: min(100%, var(--page-width));
-        min-height: min(var(--page-height), 100dvh);
+        min-height: min(var(--page-height), var(--main-available-height));
         overflow: hidden;
         background: var(--cream);
       }
@@ -82,7 +98,7 @@
         position: absolute;
         z-index: 4;
         inset: 0;
-        min-height: min(var(--page-height), 100dvh);
+        min-height: min(var(--page-height), var(--main-available-height));
         display: grid;
         place-content: center;
         justify-items: center;
@@ -115,7 +131,7 @@
 
       .page {
         width: 100%;
-        min-height: min(var(--page-height), 100dvh);
+        min-height: min(var(--page-height), var(--main-available-height));
         padding: 16px 16px max(16px, env(safe-area-inset-bottom));
         display: flex;
         flex-direction: column;
@@ -180,13 +196,19 @@
         color: var(--brown);
         text-decoration: none;
         -webkit-tap-highlight-color: transparent;
-        transition:
-          transform 180ms ease,
-          box-shadow 180ms ease,
-          background-color 180ms ease;
+      }
+
+      .calendar-card.is-pressed {
+        background: rgb(255 255 255 / 38%);
+        box-shadow: inset 0 0 0 1px var(--divider);
+        transform: scale(0.99);
       }
 
       @media (hover: hover) and (pointer: fine) {
+        .calendar-card {
+          transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+        }
+
         .calendar-card:hover {
           background: rgb(255 255 255 / 24%);
           box-shadow: 0 8px 18px rgb(73 53 31 / 12%);

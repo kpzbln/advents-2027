@@ -20,6 +20,7 @@ let entryAnimationPlayed = false;
 let fromWelcome = false;
 let refreshingCalendars = false;
 const entryAnimations = [];
+let pressedCard = null;
 try {
   fromWelcome = sessionStorage.getItem("advents-from-welcome") === "true";
   sessionStorage.removeItem("advents-from-welcome");
@@ -109,6 +110,11 @@ function clearEntryAnimation() {
   entryAnimations.splice(0).forEach(animation => animation.cancel());
 }
 
+function clearPressedCard() {
+  pressedCard?.classList.remove("is-pressed");
+  pressedCard = null;
+}
+
 async function revealApp() {
   const fonts = document.fonts ? Promise.allSettled([
     document.fonts.load('700 16px "Nunito"'), document.fonts.load('800 38px "Nunito"'),
@@ -131,14 +137,30 @@ function refreshCalendars() {
   renderSelection();
 }
 window.addEventListener("hashchange", redirectCalendarLink);
-window.addEventListener("pagehide", clearEntryAnimation);
+window.addEventListener("pagehide", () => {
+  clearPressedCard();
+  clearEntryAnimation();
+});
 window.addEventListener("pageshow", event => {
+  clearPressedCard();
   if (event.persisted) clearEntryAnimation();
   refreshCalendars();
 });
+calendarList.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0 || event.pointerType === "mouse") return;
+  clearPressedCard();
+  const card = event.target.closest(".calendar-card");
+  if (!card) return;
+  clearEntryAnimation();
+  pressedCard = card;
+  card.classList.add("is-pressed");
+});
+window.addEventListener("pointerup", clearPressedCard);
+window.addEventListener("pointercancel", clearPressedCard);
 calendarList.addEventListener("click", event => {
   const card = event.target.closest(".calendar-card");
   if (!card || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  clearPressedCard();
   clearEntryAnimation();
   if (event.detail > 0) card.blur();
 });
@@ -146,6 +168,7 @@ window.addEventListener("storage", event => {
   if (calendarState.isProgressKey(event.key)) refreshCalendars();
 });
 document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearPressedCard();
   if (!document.hidden) refreshCalendars();
 });
 if (!redirectCalendarLink()) {

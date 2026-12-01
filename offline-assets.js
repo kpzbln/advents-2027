@@ -124,12 +124,12 @@ self.ADVENT_ASSETS = {
   "./calendar-controller.js": "543bbdff02cdeb43",
   "./calendar-data.js": "7c32788cba13d1db",
   "./calendar-state.js": "21cddde95836496a",
-  "./calendars.html": "4446f94dea7b868a",
+  "./calendars.html": "6c660203af09d4ca",
   "./entrance.css": "a318f9f3aa24f827",
   "./entrance.js": "fb97c5f9b803cede",
   "./index.html": "617ba86b6a98b9f0",
-  "./main-page.css": "63d736d3fbd60633",
-  "./main-page.js": "8541f951ad5d015d",
+  "./main-page.css": "05832eacca1f8faf",
+  "./main-page.js": "5e3d1ffecee90643",
   "./manifest.webmanifest": "f5a621e9b831d278",
   "./modal-dialog.js": "a156fed943d213b5",
   "./page-resources.js": "3f71047276824157",
@@ -243,4 +243,4 @@ self.ADVENT_ASSETS = {
   "./fonts/nunito-cyrillic.woff2": "63b14e3ef0966785",
   "./fonts/nunito-latin.woff2": "ba344451eab25b21"
 };
-self.ADVENT_RELEASE = "32d3a8617e0dcd38";
+self.ADVENT_RELEASE = "c90007bc9b86d3b2";
