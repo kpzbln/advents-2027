@@ -15,7 +15,7 @@ function walk(directory) {
 }
 
 function checkExists(relativePath, source) {
-  const normalized = relativePath.replace(/^\.\//, "");
+  const normalized = relativePath.split(/[?#]/, 1)[0].replace(/^\.\//, "");
   if (!fs.existsSync(path.join(root, normalized))) {
     failures.push(`${source}: missing ${relativePath}`);
   }

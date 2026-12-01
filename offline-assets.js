@@ -110,13 +110,13 @@ self.ADVENT_ASSETS = {
   "./advent-effects.css": "474fb16d09d6f7ca",
   "./advent-effects.js": "6b5dd5b4459d5adb",
   "./advent-hello-kitty.css": "90aa7cc17a5c7cb3",
-  "./advent-hello-kitty.html": "9f69a402e8949ca7",
+  "./advent-hello-kitty.html": "24b661ac826dc602",
   "./advent-hello-kitty.js": "0a0165bc9c310823",
   "./advent-kinder.css": "9735e444bbf651ac",
-  "./advent-kinder.html": "c354dce2d3ec7928",
+  "./advent-kinder.html": "419a7bb6024fe7f0",
   "./advent-kinder.js": "86acae6753097734",
   "./advent-payot.css": "53db6d07e9658267",
-  "./advent-payot.html": "46a67493eb63f594",
+  "./advent-payot.html": "38f2ba6479bfbc24",
   "./advent-payot.js": "fefc4b59d7beeb73",
   "./advent-snow.css": "30b790bf3e66556c",
   "./advent-snow.js": "abfec92cedd6a9b5",
@@ -124,10 +124,10 @@ self.ADVENT_ASSETS = {
   "./calendar-controller.js": "543bbdff02cdeb43",
   "./calendar-data.js": "7c32788cba13d1db",
   "./calendar-state.js": "21cddde95836496a",
-  "./calendars.html": "6c660203af09d4ca",
+  "./calendars.html": "ce2c201e73e7c0fb",
   "./entrance.css": "a318f9f3aa24f827",
   "./entrance.js": "fb97c5f9b803cede",
-  "./index.html": "617ba86b6a98b9f0",
+  "./index.html": "31a5a6bb8e607dc3",
   "./main-page.css": "05832eacca1f8faf",
   "./main-page.js": "5e3d1ffecee90643",
   "./manifest.webmanifest": "f5a621e9b831d278",
@@ -243,4 +243,4 @@ self.ADVENT_ASSETS = {
   "./fonts/nunito-cyrillic.woff2": "63b14e3ef0966785",
   "./fonts/nunito-latin.woff2": "ba344451eab25b21"
 };
-self.ADVENT_RELEASE = "976c068d8f3bec73";
+self.ADVENT_RELEASE = "26568ff28d04f537";
