@@ -9,9 +9,18 @@
   const input = document.querySelector("#access-code");
   const error = document.querySelector("#access-error");
   const card = document.querySelector(".secret-card");
+  const postscript = document.querySelector(".letter-postscript");
+  const storageError = "Браузер не разрешает сохранить вход. Разреши хранение данных сайта и попробуй ещё раз.";
   let opening = false;
 
   if (AdventAccess.stage() === "ready") location.replace(destination());
+
+  function describeTemporaryStorage() {
+    if (AdventAccess.temporary()) {
+      postscript.textContent = "Вход и новые открытия сохраняются только в этой вкладке. Не закрывай её, пока хранение данных сайта недоступно.";
+    }
+  }
+  describeTemporaryStorage();
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -33,7 +42,17 @@
     // Await the actual CSS animations; reduced motion skips directly to the letter.
     await Promise.allSettled((card.getAnimations?.({ subtree: true }) || [])
       .map(animation => animation.finished));
-    AdventAccess.remember("welcome");
+    if (!AdventAccess.remember("welcome")) {
+      opening = false;
+      card.classList.remove("is-opening");
+      document.body.classList.remove("entrance-is-opening");
+      form.inert = false;
+      form.removeAttribute("aria-busy");
+      error.textContent = storageError;
+      input.focus();
+      return;
+    }
+    describeTemporaryStorage();
     document.body.classList.remove("entrance-is-opening");
     window.scrollTo(0, 0);
     document.querySelector("#welcome-title").focus({ preventScroll: true });
@@ -45,6 +64,7 @@
   document.querySelector("#begin-december").addEventListener("click", async event => {
     const button = event.currentTarget;
     if (button.disabled) return;
+    const originalLabel = button.innerHTML;
     button.disabled = true;
     button.textContent = "Открываем декабрь…";
     document.body.classList.add("entrance-is-opening");
@@ -57,7 +77,14 @@
       "img/main-page/kinder-mix/background.webp", "img/main-page/kinder-mix/image.webp",
     ], document.fonts?.ready);
     try { sessionStorage.setItem("advents-from-welcome", "true"); } catch {}
-    AdventAccess.remember("ready");
+    if (!AdventAccess.remember("ready")) {
+      document.body.classList.remove("entrance-is-opening");
+      button.disabled = false;
+      button.innerHTML = originalLabel;
+      postscript.setAttribute("role", "status");
+      postscript.textContent = storageError;
+      return;
+    }
     // Keep the outgoing letter visible for the browser's page transition snapshot.
     document.documentElement.dataset.accessStage = "welcome";
     location.replace(destination());

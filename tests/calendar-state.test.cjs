@@ -5,11 +5,15 @@ const test = require("node:test");
 const configSource = fs.readFileSync("app-config.js", "utf8");
 const source = fs.readFileSync("calendar-state.js", "utf8");
 
-function calendar(storage = new Map(), blocked = false) {
+function calendar(storage = new Map(), blocked = false, session = new Map()) {
   const context = vm.createContext({ Date, Intl, localStorage: {
     getItem: (key) => { if (blocked) throw Error("blocked"); return storage.get(key) ?? null; },
     setItem: (key, value) => { if (blocked) throw Error("blocked"); storage.set(key, value); },
     removeItem: (key) => storage.delete(key),
+  }, sessionStorage: {
+    getItem: key => session.get(key) ?? null,
+    setItem: (key, value) => session.set(key, value),
+    removeItem: key => session.delete(key),
   } });
   vm.runInContext(configSource, context);
   vm.runInContext(source, context);
@@ -68,10 +72,24 @@ test("opened gifts are preserved regardless of the current clock", () => {
 });
 
 test("storage errors retain progress across refreshes during the session", () => {
-  const state = calendar(new Map(), true);
+  const state = calendar(new Map(), true, null);
   state.saveOpenedDays("payot", [1, 2, 3, 4, 5]);
   state.invalidate();
   assert.equal(state.loadOpenedDays("payot").size, 5);
+});
+
+test("session fallback preserves new progress across page navigation and a recovered persistent write", () => {
+  const storage = new Map([["advent-opened-payot", "[1]"]]);
+  const session = new Map();
+  const detail = calendar(storage, true, session);
+  detail.saveOpenedDays("payot", [1, 2, 3]);
+  const landing = calendar(storage, true, session);
+  assert.deepEqual([...landing.loadOpenedDays("payot")], [1, 2, 3]);
+  const recovered = calendar(storage, false, session);
+  assert.deepEqual([...recovered.loadOpenedDays("payot")], [1, 2, 3]);
+  recovered.saveOpenedDays("payot", [1, 2, 3, 4]);
+  assert.equal(session.has("advent-opened-payot"), false);
+  assert.deepEqual([...calendar(storage).loadOpenedDays("payot")], [1, 2, 3, 4]);
 });
 
 test("Hello Kitty starts empty and follows the daily December schedule", () => {

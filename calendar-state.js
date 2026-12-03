@@ -29,12 +29,14 @@
   ))].sort((a, b) => a - b);
 
   function readStored(id, key) {
-    try {
-      const value = JSON.parse(localStorage.getItem(key) || "null");
-      return Array.isArray(value) ? normalize(id, value) : null;
-    } catch {
-      return null;
+    // A session fallback can be newer than the last successful persistent write.
+    for (const storageName of ["sessionStorage", "localStorage"]) {
+      try {
+        const value = JSON.parse(globalThis[storageName].getItem(key) || "null");
+        if (Array.isArray(value)) return normalize(id, value);
+      } catch {}
     }
+    return null;
   }
 
   function saveOpenedDays(id, days) {
@@ -44,9 +46,15 @@
     try {
       localStorage.setItem(config.storageKey, JSON.stringify(normalized));
       unsaved.delete(id);
+      try { sessionStorage.removeItem(config.storageKey); } catch {}
     } catch {
-      unsaved.add(id);
-      // Continue with session memory when persistent storage is unavailable.
+      try {
+        sessionStorage.setItem(config.storageKey, JSON.stringify(normalized));
+        unsaved.delete(id);
+      } catch {
+        unsaved.add(id);
+        // Keep this page usable even when both browser stores are unavailable.
+      }
     }
     return new Set(normalized);
   }

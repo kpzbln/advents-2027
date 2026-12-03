@@ -41,8 +41,14 @@ Later visits go straight to the calendars. Direct calendar URLs also pass throug
 this entrance until it is completed. This is a local surprise screen for the
 personal static site, not server authentication.
 
+If localStorage writes fail, the entrance uses sessionStorage instead. The letter
+explains that the entrance and new progress are limited to the current tab.
+Reloads and navigation within that tab still work. If both stores reject writes,
+the entrance shows a retryable error instead of redirecting back to the password.
+
 To preview the entrance again on the current browser without resetting progress,
-run `localStorage.removeItem("advents-entrance-v1")` in its developer console,
+run `localStorage.removeItem("advents-entrance-v1")` and
+`sessionStorage.removeItem("advents-entrance-v1")` in its developer console,
 then open the home URL. Its copy is in [index.html](index.html), its styles in
 [entrance.css](entrance.css).
 
@@ -73,6 +79,9 @@ days: 24 sweet gifts and 7 QR games, also opening daily at 06:00.
 PAYOT starts with no opened gifts for a new browser. Opening dates apply to each
 day; an already opened gift can always be viewed again. Progress is local to the
 browser and is not an account sync.
+When persistent writes fail, progress falls back to sessionStorage using the same
+keys. A successful later persistent save clears that temporary copy. Closing the
+tab can lose temporary progress; this fallback is not a permanent backup.
 
 ## Images and offline support
 

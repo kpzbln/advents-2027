@@ -106,7 +106,7 @@ self.ADVENT_IMAGE_ASSETS = [
   "./img/pwa/icon-512.webp"
 ];
 self.ADVENT_ASSETS = {
-  "./access.js": "743655654ee3cb90",
+  "./access.js": "84fcbedd2d11162e",
   "./advent-effects.css": "b0f426c882d831d7",
   "./advent-effects.js": "6b5dd5b4459d5adb",
   "./advent-hello-kitty.css": "90aa7cc17a5c7cb3",
@@ -123,10 +123,10 @@ self.ADVENT_ASSETS = {
   "./app-config.js": "bcb8eee848c3e6af",
   "./calendar-controller.js": "543bbdff02cdeb43",
   "./calendar-data.js": "7c32788cba13d1db",
-  "./calendar-state.js": "21cddde95836496a",
+  "./calendar-state.js": "af708c42c3753247",
   "./calendars.html": "ce2c201e73e7c0fb",
   "./entrance.css": "58ef070b99b9657a",
-  "./entrance.js": "fb97c5f9b803cede",
+  "./entrance.js": "3a7e9232f383e9f7",
   "./index.html": "31a5a6bb8e607dc3",
   "./main-page.css": "dd616fcd0ebb0005",
   "./main-page.js": "2af548f23cc43b18",
@@ -243,4 +243,4 @@ self.ADVENT_ASSETS = {
   "./fonts/nunito-cyrillic.woff2": "63b14e3ef0966785",
   "./fonts/nunito-latin.woff2": "ba344451eab25b21"
 };
-self.ADVENT_RELEASE = "74f66e390e0be118";
+self.ADVENT_RELEASE = "4dd60355f9b1c485";

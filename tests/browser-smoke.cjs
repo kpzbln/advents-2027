@@ -274,6 +274,73 @@ if (!browserPath) {
     } finally { await page.close(); }
   });
 
+  test("blocked localStorage uses the tab session for entrance and progress across navigation and reload", async () => {
+    const page = await newPage([2026, 11, 1, 12], false, { reducedMotion: "reduce" });
+    await page.addInitScript(() => {
+      const setItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (this === localStorage) throw new DOMException("Blocked", "QuotaExceededError");
+        return setItem.call(this, key, value);
+      };
+    });
+    try {
+      await page.goto(`${baseUrl}/index.html`);
+      await page.locator("#access-code").fill("advents2027");
+      await page.locator("#access-form button").click();
+      await page.locator("#welcome-page").waitFor();
+      assert.match(await page.locator(".letter-postscript").textContent(), /только в этой вкладке/);
+      await page.locator("#begin-december").click();
+      await page.waitForURL(`${baseUrl}/calendars.html`);
+      await page.locator('[data-calendar-id="payot"]').click();
+      await page.locator("#payot-focus-action").click();
+      await page.locator(".payot-gift-modal-confirm").click();
+      await page.locator(".payot-gift-result").waitFor();
+      await page.goto(`${baseUrl}/calendars.html`);
+      assert.match(await page.locator('[data-calendar-id="payot"]').textContent(), /Открыто 1 из 24/);
+      await page.reload();
+      assert.match(await page.locator('[data-calendar-id="payot"]').textContent(), /Открыто 1 из 24/);
+      assert.equal(await page.evaluate(() => localStorage.getItem("advents-entrance-v1")), null);
+      assert.equal(await page.evaluate(() => sessionStorage.getItem("advents-entrance-v1")), "ready");
+    } finally { await page.close(); }
+  });
+
+  test("blocking both browser stores shows a recoverable entrance error instead of redirecting", async () => {
+    const page = await newPage(undefined, false, { reducedMotion: "reduce" });
+    await page.addInitScript(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = () => { throw new DOMException("Blocked", "QuotaExceededError"); };
+      window.allowTestStorage = () => { Storage.prototype.setItem = original; };
+    });
+    try {
+      await page.goto(`${baseUrl}/index.html`);
+      await page.locator("#access-code").fill("advents2027");
+      await page.locator("#access-form button").click();
+      await page.waitForFunction(() => document.querySelector("#access-error").textContent.includes("хранение данных"));
+      assert.equal(await page.locator("#welcome-page").isVisible(), false);
+      assert.equal(await page.locator("#access-form").evaluate(form => form.inert), false);
+      await page.evaluate(() => window.allowTestStorage());
+      await page.locator("#access-code").fill("advents2027");
+      await page.locator("#access-form button").click();
+      await page.locator("#welcome-page").waitFor();
+    } finally { await page.close(); }
+  });
+
+  test("storage becoming unavailable after the letter keeps the start button usable", async () => {
+    const page = await newPage(undefined, false, { reducedMotion: "reduce" });
+    try {
+      await page.goto(`${baseUrl}/index.html`);
+      await page.locator("#access-code").fill("advents2027");
+      await page.locator("#access-form button").click();
+      await page.locator("#welcome-page").waitFor();
+      await page.evaluate(() => { Storage.prototype.setItem = () => { throw Error("blocked"); }; });
+      await page.locator("#begin-december").click();
+      await page.waitForFunction(() => document.querySelector(".letter-postscript").textContent.includes("хранение данных"));
+      assert.equal(await page.locator("#begin-december").isEnabled(), true);
+      assert.equal(await page.locator("#welcome-page").isVisible(), true);
+      assert.equal(page.url(), `${baseUrl}/index.html`);
+    } finally { await page.close(); }
+  });
+
   test("direct calendar links return to the secret entrance until the letter is completed", async () => {
     const page = await newPage(undefined, false);
     try {
